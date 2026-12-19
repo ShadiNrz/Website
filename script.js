@@ -88,73 +88,15 @@ filters.forEach((button) => {
 
 document.querySelector("#year").textContent = String(new Date().getFullYear());
 
-// Keep the current subreddit still while its link is being read.
-function initCommunityGallery(gallery) {
-  const strip = gallery.querySelector(".reddit-strip");
-  const pages = Array.from(strip.children);
-  const picks = [...gallery.querySelectorAll(".pick")];
-  const toggle = gallery.querySelector(".cycle");
-  const link = gallery.querySelector(".community-link");
-  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let index = 0;
-  let direction = 1;
-  let playing = !motion.matches;
-  let visible = false;
-  let hovering = false;
-  let timer;
-  function show(next) {
-    index = next;
-    if (index === pages.length - 1) direction = -1;
-    if (index === 0) direction = 1;
-    strip.style.transform = "translateX(" + (-100 * index) + "%)";
-    pages.forEach((page, i) => {
-      page.tabIndex = i === index ? 0 : -1;
-      page.setAttribute("aria-hidden", String(i !== index));
-      picks[i].setAttribute("aria-pressed", String(i === index));
-    });
-    link.href = pages[index].href;
-    link.textContent = picks[index].textContent + " ↗";
+// Start from the list each time the project comes into view.
+const preview = document.querySelector("#reddit-preview");
+if (preview) {
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      preview.classList.toggle("in-view", entry.intersectionRatio >= 0.2);
+    }, { threshold: 0.2 });
+    observer.observe(preview);
+  } else {
+    preview.classList.add("in-view");
   }
-  function schedule() {
-    clearTimeout(timer);
-    toggle.setAttribute("aria-label", playing ? "Pause slideshow" : "Play slideshow");
-    toggle.firstElementChild.textContent = playing ? "Ⅱ" : "▶";
-    if (!playing || !visible || document.hidden || hovering ||
-        strip.contains(document.activeElement) || document.activeElement === link) return;
-    timer = setTimeout(() => {
-      show(index + direction);
-      schedule();
-    }, 3600);
-  }
-  toggle.addEventListener("click", () => {
-    playing = !playing;
-    schedule();
-  });
-  picks.forEach((pick, i) => pick.addEventListener("click", () => {
-    playing = false;
-    show(i);
-    schedule();
-  }));
-  strip.addEventListener("pointerenter", e => {
-    hovering = e.pointerType === "mouse";
-    schedule();
-  });
-  strip.addEventListener("pointerleave", () => {
-    hovering = false;
-    schedule();
-  });
-  gallery.addEventListener("focusin", schedule);
-  gallery.addEventListener("focusout", () => queueMicrotask(schedule));
-  document.addEventListener("visibilitychange", schedule);
-  motion.addEventListener("change", () => {
-    if (motion.matches) playing = false;
-    schedule();
-  });
-  gallery.querySelector(".reddit-controls").hidden = false;
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    schedule();
-  }, { threshold: 0.3 }).observe(gallery);
-  schedule();
 }
-document.querySelectorAll(".reddit-gallery").forEach(initCommunityGallery);
