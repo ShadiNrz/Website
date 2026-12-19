@@ -1371,23 +1371,3 @@ p {
   #research .topic-heading { margin-top:16px; }
   #research .research-card:nth-of-type(-n+2) { gap:12px; }
 }
-
-.study-results { margin:18px 0 0; font-size:14px; line-height:1.6; }
-.study-results div { display:grid; grid-template-columns:66px 1fr; gap:10px; padding:11px 0; border-top:1px solid #23385220; }
-.study-results dt { font-weight:650; color:#2457a6; }
-.study-results dd { margin:0; }
-#candle dt { color:#872f55; }
-#research #candle .supporters { margin:0; grid-area:1/1; background:radial-gradient(ellipse at center,#603345,#271821); align-self:stretch; display:grid; align-content:center; }
-#research #candle .supporters svg { background:none; height:auto; min-height:0; }
-.supporters figcaption { color:#fce5ee; font-size:12px; text-align:center; padding:8px 14px 18px; }
-.subreddits { display:grid; gap:12px; align-content:center; background:#e6edf2; height:clamp(185px,17vw,232px); border-radius:18px; padding-inline:8%; }
-.subreddits a { display:flex; gap:12px; align-items:center; color:#172835; font-weight:650; background:white; padding:12px 16px; border-radius:12px; }
-.subreddits b { background:#ce3900; border-radius:50%; color:white; width:36px; text-align:center; line-height:36px; }
-.subreddits span { margin-left:auto; }
-@media(max-width:760px) {
- #research #candle .supporters svg { max-height:260px; }
- .study-results div { display:block; }
- .study-results dt { margin-bottom:4px; }
-}
-
-.subreddits span { font-family:"DejaVu Sans",sans-serif; }
