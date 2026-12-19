@@ -88,15 +88,15 @@ filters.forEach((button) => {
 
 document.querySelector("#year").textContent = String(new Date().getFullYear());
 
-// Start from the list each time the project comes into view.
-const preview = document.querySelector("#reddit-preview");
-if (preview) {
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(([entry]) => {
-      preview.classList.toggle("in-view", entry.intersectionRatio >= 0.2);
-    }, { threshold: 0.2 });
-    observer.observe(preview);
-  } else {
-    preview.classList.add("in-view");
-  }
+// Restart each short demo when it enters the viewport.
+const previews = document.querySelectorAll("#reddit-preview, #spark-preview");
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      entry.target.classList.toggle("in-view", entry.intersectionRatio >= 0.2);
+    }
+  }, { threshold: 0.2 });
+  previews.forEach(preview => observer.observe(preview));
+} else {
+  previews.forEach(preview => preview.classList.add("in-view"));
 }
