@@ -1214,3 +1214,22 @@ p {
   top: -46px;
   object-fit: initial;
 }
+
+#hero-title {
+  font-size: clamp(31px, 3vw, 42px);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+#research-heading {
+  font-size: clamp(24px, 2.1vw, 32px);
+  text-wrap: balance;
+}
+.research-interests,
+.profile-bio {
+  font-size: 16px;
+  line-height: 1.7;
+  max-width: 62ch;
+}
+.profile-bio {
+  max-width: 44ch;
+}
