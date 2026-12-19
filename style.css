@@ -1233,3 +1233,40 @@ p {
 .profile-bio {
   max-width: 44ch;
 }
+
+.about-detail { border-bottom: 0; padding: 32px 0 0; gap: clamp(20px,4vw,48px); grid-template-columns: 1fr 2fr; }
+#about-heading { font-size: clamp(20px,2vw,25px); text-wrap: balance; }
+#research { padding-top: 36px; border-top: 0; }
+.education-line { margin-top: 16px; }
+.education-line .note-label { color: #234f90; font-weight: 750; }
+.education-line p { font-size: 16px; font-weight: 650; color: var(--ink); }
+#candle { display:grid; grid-template-columns: 34% 1fr; align-items:center; background:linear-gradient(110deg,#983961,#501d39); color:white; border-radius:20px; padding: 8px 6% 8px 2%; }
+#candle svg { width:100%; max-height:230px; }
+#candle span { font-size:12px; font-weight:650; letter-spacing:.09em; text-transform:uppercase; color:#ffdeeb; }
+#candle h3 { color:white; font-size:clamp(24px,3vw,34px); margin:6px 0; }
+#candle p { color:white; margin:0; max-width:55ch; line-height:1.6; }
+@media (prefers-reduced-motion:no-preference) {
+  .flame { transform-origin:150px 72px; animation:flicker 2.7s ease-in-out infinite alternate; }
+}
+@keyframes flicker {
+  0%,100% { transform:rotate(-3deg); }
+  23% { transform:rotate(5deg) scaleY(.94); }
+  46% { transform:rotate(-5deg) scaleY(1.04); }
+  61% { transform:rotate(2deg) scaleY(.97); }
+  83% { transform:rotate(-1deg) scaleY(1.06); }
+}
+.publication-list { display:grid; gap:14px; }
+.publication { border:1px solid var(--line); border-radius:16px; padding:clamp(16px,2vw,28px); background:white; }
+.publication:has(.award) { background:#f3f7ff; border-color:#aec6ed; }
+.publication .authors { font-size:14px; color:#495978; }
+.publication .authors strong { color:#234f90; font-weight:700; }
+.publication .award { color:#734200; background:#ffedc4; }
+.publication .paper-link { font-size:14px; text-decoration:underline; text-underline-offset:3px; }
+@media(max-width:760px) {
+  .about-detail, .publication, #candle { grid-template-columns:1fr; }
+  .publication { gap:10px; }
+  .publication-venue { flex-direction:row; align-items:center; }
+  #candle { text-align:center; padding:12px 22px 28px; }
+  #candle svg { max-height:185px; }
+  .publication-filters { flex-wrap:wrap; }
+}
