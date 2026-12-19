@@ -22,7 +22,7 @@
     />
     <meta name="theme-color" content="#2457a6" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1" />
-    <link rel="stylesheet" href="style.css?v=human-ai-intro-v1" />
+    <link rel="stylesheet" href="style.css?v=candle-v2" />
     <script src="script.js" defer></script>
   </head>
   <body id="top">
@@ -74,15 +74,7 @@
             <p>Human–AI interaction is evolving too quickly to study only in hindsight; I want to help guide it as it develops. As conversational AI becomes part of daily life, the urgent question is not only what these systems can do, but what happens in the gap between how an interaction feels and what it actually does—for both the user and the system that learns from them.</p>
             <p>I am deeply interested in how AI systems reshape human cognition, behavior, wellbeing, and long-term sense of purpose. What draws me most is the co-evolutionary nature of this relationship: how people make sense of, internalize, and are transformed by AI, and how AI models interpret and adapt to each person's unique needs, experiences, and circumstances in return. With close attention to the diversity and complexity of human psychology, I aim to study, evaluate, and shape human–AI interactions that support people both in the moment and over the long run.</p>
           </div>
-          <p class="affiliation">
-            Computer Science Researcher<br /><a
-              href="https://www.mines.edu/"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Colorado School of Mines</a
-            >
-            <span class="location">· Golden, Colorado</span>
-          </p>
+
           <div class="hero-actions">
             <a class="button primary" href="#publications"
               >See publications <span aria-hidden="true">→</span></a
@@ -113,7 +105,7 @@
         <div>
           <p class="eyebrow"><span class="dot"></span>About my work so far</p>
           <h2 id="about-heading">
-            Understanding people.<br />Building more supportive<br />digital
+            Understanding people.<br />Building more supportive digital
             spaces.
           </h2>
         </div>
@@ -212,7 +204,7 @@
                   and conducted interviews and qualitative analysis to inform
                   community governance and user experience. I also collaborated
                   with CaringBridge’s product and design teams on “Light a
-                  Candle,” a feature in development for expressing support
+                  Candle,” a feature launched in 2026 for expressing support
                   without words.
                 </p>
               </details>
@@ -241,6 +233,31 @@
               </figcaption>
             </figure>
           </article>
+          <aside id="candle" aria-labelledby="candle-title">
+            <svg viewBox="0 0 300 220" aria-hidden="true">
+              <defs>
+                <radialGradient id="light"><stop stop-color="#ffd998" stop-opacity=".65"/><stop offset="1" stop-color="#ffac80" stop-opacity="0"/></radialGradient>
+              </defs>
+              <ellipse cx="150" cy="195" rx="66" ry="5" fill="#48142f" opacity=".4"/>
+              <rect x="108" y="82" width="84" height="113" rx="9" fill="#e9d8cc"/>
+              <rect x="108" y="82" width="28" height="113" rx="9" fill="#fcf4ee"/>
+              <rect x="164" y="82" width="28" height="113" rx="9" fill="#cdb5a6"/>
+              <ellipse cx="150" cy="83" rx="42" ry="10" fill="#f3e4d9"/>
+              <ellipse cx="150" cy="80" rx="31" ry="6" fill="#d6bbaa"/>
+              <path d="M150 80V69" stroke="#382224" stroke-width="4" stroke-linecap="round"/>
+              <g class="flame">
+                <circle cx="150" cy="49" r="60" fill="url(#light)"/>
+                <path fill="#ffb566" d="M150 72Q127 45 149 15Q174 42 150 72"/>
+                <path fill="#ffdd99" d="M150 72Q136 47 151 29Q164 48 150 72"/>
+                <path fill="#fff9df" d="M150 72Q143 55 150 41Q157 55 150 72"/>
+              </g>
+            </svg>
+            <div>
+              <span>CaringBridge · Launched in 2026</span>
+              <h3 id="candle-title">Light a Candle</h3>
+              <p>When words are hard to find, one tap lights a candle. People receiving care can see who’s there for them.</p>
+            </div>
+          </aside>
           <article class="research-card with-paper-figure">
             <div class="research-copy">
               <div class="tags">
@@ -394,8 +411,8 @@
       >
         <div class="section-heading">
           <div>
-            <p class="eyebrow"><span class="dot"></span>Publications</p>
-            <h2 id="publications-heading">Research, shared.</h2>
+            <p class="eyebrow"><span class="dot"></span>Published work</p>
+            <h2 id="publications-heading">Research publications</h2>
           </div>
           <a
             class="text-link"
