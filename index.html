@@ -22,8 +22,8 @@
     />
     <meta name="theme-color" content="#2457a6" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1" />
-    <link rel="stylesheet" href="style.css?v=reddit-loop-v15" />
-    <script src="script.js?v=reddit-loop-v15" defer></script>
+    <link rel="stylesheet" href="style.css?v=project-scenes-v16" />
+    <script src="script.js?v=project-scenes-v16" defer></script>
   </head>
   <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -217,7 +217,7 @@
               </picture>
             </a>
           </article>
-          <h3 class="topic-heading">GenAI Survey in Higher Education</h3>
+          <h3 class="topic-heading" id="genai">GenAI Survey in Higher Education</h3>
           <article class="research-card with-paper-figure">
             <div class="research-copy">
               <div class="tags">
@@ -244,23 +244,13 @@
               </details>
             </div>
             <figure class="paper-preview">
-              <a
-                class="paper-image-link"
-                href="static/media/project-visuals/survey-traces.svg"
-                target="_blank"
-                rel="noopener"
-                aria-label="Enlarge Conceptual survey illustration with delicate vertical response traces and a curved line"
-                ><img
-                  src="static/media/project-visuals/survey-traces.svg"
-                  alt="Conceptual survey illustration with delicate vertical response traces and a curved line"
-                  width="800"
-                  height="480"
-                  loading="lazy"
-              /></a>
-              <figcaption>Conceptual survey illustration</figcaption>
+              <a class="paper-image-link campus-photo" href="static/media/project-visuals/study-group.svg" target="_blank" rel="noopener">
+                <img src="static/media/project-visuals/study-group.svg" width="880" height="587" loading="lazy" alt="A group working together around a table with laptops" />
+              </a>
+              <figcaption>Illustrative photo · <a href="https://images.unsplash.com/photo-1522202176988-66273c2fd55f" target="_blank" rel="noopener">Unsplash</a></figcaption>
             </figure>
           </article>
-          <h3 class="topic-heading">Community-Centered AI Bots</h3>
+          <h3 class="topic-heading" id="csspark">Community-Centered AI Bots</h3>
           <article class="research-card with-paper-figure">
             <div class="research-copy">
               <div class="tags">
@@ -286,23 +276,31 @@
                 </p>
               </details>
             </div>
-            <figure class="paper-preview">
-              <a
-                class="paper-image-link bot-avatar-preview"
-                href="static/media/SparkBotProfil.png"
-                target="_blank"
-                rel="noopener"
-                aria-label="View CSSpark Bot profile"
-                ><span class="bot-avatar-crop"
-                  ><img
-                    src="static/media/SparkBotProfil.png"
-                    alt="CSSpark Bot’s original Reddit robot avatar"
-                    width="632"
-                    height="512"
-                    loading="lazy" /></span
-              ></a>
+            <figure class="paper-preview" id="spark-preview">
+              <div class="spark-movie" role="img" aria-label="Chat demo. A user searches for human-centered design and CSSpark Bot recommends a CHI 2024 paper by Zhong and colleagues.">
+                <div class="spark-intro" aria-hidden="true">
+                  <span class="spark-avatar"><img src="static/media/SparkBotProfil.png" alt="" width="632" height="512" /></span>
+                  <strong>u/CSSpark_Bot</strong>
+                </div>
+                <div class="spark-room" aria-hidden="true">
+                  <div class="spark-header"><span class="spark-avatar"><img src="static/media/SparkBotProfil.png" alt="" width="632" height="512" /></span><strong>CSSpark_Bot</strong><small>r/CompSocial</small></div>
+                  <div class="spark-thread">
+                    <div class="spark-question">Search: human-centered design</div>
+                    <div class="spark-wait"><i></i><i></i><i></i></div>
+                    <div class="spark-answer">
+                      <small>Zhong et al. · CHI 2024</small>
+                      AI-Assisted Causal Pathway Diagram for Human-Centered Design
+                    </div>
+                  </div>
+                  <div class="spark-compose">
+                    <span class="spark-type">Search: human-centered design</span>
+                    <span class="spark-placeholder">Message CSSpark_Bot</span>
+                    <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="12" fill="#66d9c5"/><path d="M12 18V6m-5 5 5-5 5 5" stroke="#122125" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                </div>
+              </div>
               <figcaption>
-                CSSpark Bot · Reddit avatar<br /><a
+                <a href="static/media/SparkBotProfil.png" target="_blank" rel="noopener">CSSpark Bot</a> · Chat demo<br /><a
                   href="https://ci.acm.org/2025/wp-content/uploads/99-Nourriz.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
