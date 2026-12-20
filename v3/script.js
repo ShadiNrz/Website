@@ -125,65 +125,49 @@ viewer.addEventListener("click", e => {
   if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) viewer.close();
 });
 
-// Keep the bird next to the mouse and out of the way of touch and keyboard users.
+// Anchor the beak without easing the pointer or mirroring it at the edges.
+// The native SVG cursor remains available in dialogs and reduced-motion mode.
 (() => {
-  const bird = document.getElementById("simorgh");
-  const enabled = matchMedia("(any-pointer: fine) and (prefers-reduced-motion: no-preference)");
-  let x, y, targetX, targetY, frame, idle, lastTime;
-  let left = false, above = false;
+  const bird = document.getElementById('simorgh');
+  const root = document.documentElement;
+  const enabled = matchMedia('(any-pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none)');
+  let previousX, previousTime = 0;
+  let settle;
 
-  function hide() {
-    clearTimeout(idle);
-    cancelAnimationFrame(frame);
-    frame = 0;
-    bird.classList.remove("tracking");
+  function release() {
+    root.classList.remove('bird-active');
+    previousTime = 0;
+    clearTimeout(settle);
   }
 
-  function glide(now) {
-    const step = 1 - Math.exp(-Math.max(0, now - lastTime) / 45);
-    lastTime = now;
-    x += (targetX - x) * step;
-    y += (targetY - y) * step;
-    const moving = Math.hypot(targetX - x, targetY - y) > 0.5;
-    const tilt = moving ? Math.max(-9, Math.min(9, (targetX - x) / 5)) : 0;
-    // The ornament faces left even when it moves to the other side of the pointer.
-    bird.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) +
-      'px,0) rotate(' + tilt + 'deg) scaleX(-1)';
-    frame = moving ? requestAnimationFrame(glide) : 0;
-  }
-
-  document.addEventListener("pointermove", event => {
-    if (!enabled.matches || event.pointerType !== "mouse" || event.buttons || viewer.open) {
-      hide();
+  function position(event) {
+    if (event.pointerType !== 'mouse' || viewer.open || !enabled.matches || !bird.naturalWidth) {
+      release();
       return;
     }
-    const size = bird.offsetWidth;
-    const gap = 12;
-    const spaceX = document.documentElement.clientWidth - event.clientX;
-    const spaceY = innerHeight - event.clientY;
-    // Avoid flipping back and forth when hovering near an edge.
-    left = spaceX < size + gap + (left ? 26 : 4);
-    above = spaceY < size + gap + (above ? 26 : 4);
-    targetX = event.clientX + (left ? -size - gap : gap);
-    targetY = event.clientY + (above ? -size - gap : gap);
-    if (!bird.classList.contains("tracking")) {
-      x = targetX;
-      y = targetY;
-      lastTime = performance.now();
-      glide(lastTime);
-      bird.classList.add("tracking");
-    } else if (!frame) {
-      lastTime = performance.now();
-      frame = requestAnimationFrame(glide);
-    }
-    clearTimeout(idle);
-    idle = setTimeout(hide, 2800);
-  }, { passive: true });
+    const { clientX, clientY, timeStamp } = event;
+    const elapsed = timeStamp - previousTime;
+    const velocity = previousTime && elapsed > 0 && elapsed < 100 ? (clientX - previousX) / elapsed : 0;
+    previousX = clientX;
+    previousTime = timeStamp;
+    bird.style.translate = (clientX - 1) + 'px ' + (clientY - 10) + 'px';
+    bird.style.rotate = Math.max(-9, Math.min(9, velocity * 4)) + 'deg';
+    root.classList.add('bird-active');
+    clearTimeout(settle);
+    settle = setTimeout(() => { bird.style.rotate = '0deg'; }, 65);
+  }
 
-  document.documentElement.addEventListener("pointerleave", hide);
-  document.addEventListener("keydown", hide);
-  document.addEventListener("pointerdown", hide);
-  window.addEventListener("blur", hide);
-  window.addEventListener("resize", hide);
-  enabled.addEventListener("change", hide);
+  document.addEventListener('pointermove', position, { passive: true });
+  document.addEventListener('pointerdown', event => {
+    position(event);
+    if (root.classList.contains('bird-active')) {
+      bird.animate([{scale:1}, {scale:.83,offset:.36}, {scale:1}], {duration:190, easing:'ease-out'});
+    }
+  }, { passive: true });
+  root.addEventListener('pointerleave', release);
+  document.addEventListener('pointercancel', release);
+  document.addEventListener('visibilitychange', release);
+  window.addEventListener('blur', release);
+  window.addEventListener('resize', release);
+  enabled.addEventListener('change', release);
 })();

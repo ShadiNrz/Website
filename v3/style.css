@@ -44,9 +44,10 @@ h1 span{color:var(--blue)}
 .headshot:before { background:#dae8fa; border:0; transform:translate(3%,-2%); }
 .headshot:after { clip-path:inset(48% 0 0); pointer-events:none; }
 .about-detail{display:grid;grid-template-columns:38% 56%;justify-content:space-between;padding:48px 0 44px}
-.about-detail+.about-detail{padding:40px 0 28px;border-top:1px solid var(--line)}
+#research{border-top:1px solid var(--line);padding-top:16px}
+.research-intro{padding:0 0 42px}
 .eyebrow{gap:9px;font-size:13px;text-transform:uppercase;color:var(--blue);font-weight:750;letter-spacing:.13em;margin-bottom:18px}
-.about-detail h2{font-weight:600;line-height:1.23;font-size:clamp(25px,2.47vw,36px);text-wrap:pretty}
+.about-detail :is(h2,h3){font-weight:600;line-height:1.23;font-size:clamp(25px,2.47vw,36px);text-wrap:pretty}
 #interests-title span{color:var(--blue)}
 #about-heading{font-size:clamp(22px,1.85vw,28px)}
 .about-detail p:not(.eyebrow){font-size:17px;line-height:1.73}
@@ -149,7 +150,7 @@ body:has(dialog[open]){overflow:hidden}
 h1{text-align:center;font-size:clamp(30px,8.25vw,52px);margin-bottom:23px}
 .hero-copy{max-width:600px}.socials{justify-content:center;gap:18px;margin-top:24px}
 .about-detail,.research-card{display:flex;flex-direction:column;align-items:stretch;gap:21px}
-.about-detail,.about-detail+.about-detail{padding:39px 0}.about-detail h2{max-width:27ch}
+.interests{padding:39px 0}.research-intro{padding:6px 0 32px}.about-detail :is(h2,h3){max-width:27ch}
 .eyebrow{margin-bottom:11px}.about-detail p:not(.eyebrow){font-size:16px}
 .education-line{gap:2px 12px}.section-heading{margin:8px 0 22px;align-items:start;flex-wrap:wrap}
 .section-heading br{display:none}.section-heading p{max-width:31ch}
@@ -187,24 +188,28 @@ h1{text-align:center;font-size:clamp(30px,8.25vw,52px);margin-bottom:23px}
 .contact-links{grid-area:5/1/6/3}
 }
 
-/* Keep the native pointer's hot spot and text selection intact. */
+
+/* The beak, at (1,10), is the click point. Only hide the native cursor
+   once the image is loaded and positioned on a mouse-equipped device. */
 #simorgh {
-  display: none;
   position: fixed;
   inset: 0 auto auto 0;
-  width: 46px;
-  height: 46px;
-  z-index: 30;
+  display: none;
+  z-index: 100;
   pointer-events: none;
   user-select: none;
-  opacity: 0;
-  transition: opacity .18s ease;
+  width: 40px;
+  height: 44px;
+  transform-origin: 1px 10px;
+  transition: rotate .14s ease-out;
+  filter: drop-shadow(0 0 1px white) drop-shadow(0 1px 1px #36102033);
 }
-@media (any-pointer:fine) and (prefers-reduced-motion:no-preference) {
-  #simorgh {
-    display: block;
-    background: url("assets/simorgh.webp?v=velvet") center/contain no-repeat;
-    filter: drop-shadow(0 1px 1px #4b19292b);
+@media (any-pointer:fine) and (forced-colors:none) {
+  html, html body *, html dialog::backdrop {
+    cursor: url("assets/simorgh.svg") 1 10, auto !important;
   }
-  #simorgh.tracking { opacity: 1; }
+  html.bird-active:not(:has(dialog[open])),
+  html.bird-active:not(:has(dialog[open])) body,
+  html.bird-active:not(:has(dialog[open])) body * {cursor:none!important}
+  html.bird-active:not(:has(dialog[open])) #simorgh {display:block}
 }

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="44" viewBox="0 0 80 88">
+  <title>Simorgh</title>
+  <defs>
+    <radialGradient id="ruby" cx="38%" cy="29%" r="74%">
+      <stop stop-color="#ff5245"/><stop offset=".47" stop-color="#dd1830"/><stop offset="1" stop-color="#8e062a"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#fff1a1"/><stop offset=".53" stop-color="#ffc446"/><stop offset="1" stop-color="#e38a16"/>
+    </linearGradient>
+    <style>
+      @media (prefers-reduced-motion: no-preference) {
+        #eye {transform-origin: 19px 21px; animation: blink 4.2s infinite;}
+        #body {transform-origin: 27px 30px; animation: breathe 2.8s ease-in-out infinite alternate;}
+        #wing {transform-origin: 43px 53px; animation: flutter 3.4s ease-in-out infinite;}
+        #crest {transform-origin: 28px 16px; animation: crest 2.8s ease-in-out infinite alternate;}
+      }
+      @keyframes blink {0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.08)}}
+      @keyframes breathe {from {transform:rotate(-2deg)}to{transform:rotate(2deg) scaleY(.96)}}
+      @keyframes flutter {0%,63%,88%,100%{transform:rotate(0)}70%,82%{transform:rotate(-22deg)}76%{transform:rotate(-5deg)}}
+      @keyframes crest {to{transform:rotate(7deg)}}
+    </style>
+  </defs>
+  <g stroke="#713417" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="url(#gold)">
+    <g id="body">
+      <path d="M25 28Q25 39 36 43" fill="none" stroke-width="6"/>
+      <path d="M25 28Q25 39 36 43" fill="none" stroke="#ffbf3b" stroke-width="3"/>
+      <circle cx="29" cy="42" r="6.4"/><circle cx="41" cy="40" r="6.4"/>
+      <path d="M17 60C16 44 30 40 40 42C55 40 65 50 66 63C68 78 55 84 42 84C26 84 15 75 17 60Z" fill="url(#ruby)" stroke="#74102b" stroke-width="2.4"/>
+      <path d="M29 45C20 50 22 61 28 57S18 53 21 66Q23 76 34 79" fill="none" stroke="#ffd66d" stroke-width="2.5"/>
+      <g id="wing">
+        <path d="M36 59C35 48 46 46 54 50Q66 57 73 49Q72 66 55 71Q39 77 36 59Z" fill="#b8092d" stroke="#711327" stroke-width="2.4"/>
+        <path d="M57 63C42 76 35 56 45 54C55 53 48 63 44 59M51 58Q63 63 70 55" fill="none" stroke="#ffe182" stroke-width="2.9"/>
+      </g>
+    </g>
+    <g id="crest">
+      <path d="M23 14L22 5M29 15L37 6M33 20L45 16" fill="none" stroke-width="4"/>
+      <path d="M23 14L22 5M29 15L37 6M33 20L45 16" fill="none" stroke="#fdb733" stroke-width="1.8"/>
+      <circle cx="22" cy="4.7" r="3.2"/><circle cx="38" cy="5" r="3.2"/><circle cx="46" cy="15" r="3.2"/>
+    </g>
+    <path d="M14 18L1 20L14 26Z" fill="#ef9021"/>
+    <path d="M10 21C11 13 17 10 24 10C33 10 38 19 35 26C34 30 30 32 25 33C17 34 10 30 10 21Z"/>
+    <path d="M15 16Q19 12 25 13" stroke="#fff3bb" stroke-width="2.2" fill="none"/>
+    <g id="eye" stroke="none">
+      <circle cx="19" cy="21" r="4.6" fill="#251720"/><circle cx="17.6" cy="19.5" r="1.65" fill="#fff"/>
+    </g>
+    <ellipse cx="28" cy="25" rx="3.3" ry="2.1" fill="#f38437" stroke="none"/>
+  </g>
+</svg>
