@@ -189,27 +189,50 @@ h1{text-align:center;font-size:clamp(30px,8.25vw,52px);margin-bottom:23px}
 }
 
 
-/* The beak, at (4,6), is the click point. Only hide the native cursor
-   once the image is loaded and positioned on a mouse-equipped device. */
-#simorgh {
-  position: fixed;
-  inset: 0 auto auto 0;
-  display: none;
-  z-index: 100;
-  pointer-events: none;
-  user-select: none;
-  width: 36px;
-  height: 46px;
-  transform-origin: 4px 6px;
-  transition: rotate .14s ease-out;
-  filter: drop-shadow(0 0 1px white) drop-shadow(0 1px 1px #36102033);
-}
-@media (any-pointer:fine) and (forced-colors:none) {
-  html, html body *, html dialog::backdrop {
-    cursor: url("assets/simorgh.svg?v=velvet-3") 4 6, auto !important;
+/* The Simorgh stays in the left margin and looks toward the pointer. */
+#simorgh, #pointer-dot { display:none; pointer-events:none; position:fixed; user-select:none; }
+@media (min-width:801px) and (any-pointer:fine) and (forced-colors:none) {
+  #simorgh {
+    --space: max(7vw, (100vw - var(--max)) / 2);
+    display:block;
+    width:clamp(36px,calc(var(--space) - 12px),58px);
+    left:min(60px,calc(var(--space) / 2));
+    top:0;
+    transform:translate(-50%,calc(74vh - 50%));
+    z-index:12;
+    transition:opacity .18s;
   }
-  html.bird-active:not(:has(dialog[open])),
-  html.bird-active:not(:has(dialog[open])) body,
-  html.bird-active:not(:has(dialog[open])) body * {cursor:none!important}
-  html.bird-active:not(:has(dialog[open])) #simorgh {display:block}
+  body:has(dialog[open]) #simorgh {opacity:0}
+  .silk {display:block;width:100%;overflow:visible;transform-origin:50% 90%;filter:drop-shadow(0 1px 1px #48182c24)}
+  .neck { transform-origin:60px 60px }
+  .gaze { transform-origin:76px 27px }
+  .crown { transform-origin:65px 25px }
+  .plume { transform-origin:50px 86px }
+  .perch-shadow {
+    position:absolute;left:8%;bottom:-6%;width:77%;height:12%;border-radius:50%;
+    background:radial-gradient(ellipse,#39213848 0%,#49203b18 45%,transparent 72%);filter:blur(1px);
+  }
 }
+@media (min-width:801px) and (max-width:1050px) { #simorgh{--space:5vw;width:clamp(32px,4vw,42px)} }
+@media (any-pointer:fine) and (forced-colors:none) {
+  html,html body,html body *,html dialog::backdrop {
+    cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Ccircle cx='7' cy='7' r='5' fill='%23aa1235' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E") 7 7,auto!important;
+  }
+  html.dot-active:not(:has(dialog[open])),html.dot-active:not(:has(dialog[open])) body,html.dot-active:not(:has(dialog[open])) body * {cursor:none!important}
+  html.dot-active:not(:has(dialog[open])) #pointer-dot{
+    display:block;inset:0 auto auto 0;z-index:100;inline-size:11px;block-size:11px;
+    border-radius:50%;background:#aa1235;border:1.5px solid white;box-shadow:0 0 0 1px #77172a29;
+    transition:scale .14s,background-color .14s;transform-origin:center;
+  }
+  #pointer-dot.over {scale:1.35;background-color:#97122c}
+}
+@media (min-width:801px) and (any-pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .silk {animation:float-bird 4s ease-in-out infinite}
+  .perch-shadow {animation:soft-shadow 4s ease-in-out infinite}
+  .crown {animation:crest-sway 4s ease-in-out infinite}
+  .gaze {animation:look 6s ease-in-out infinite}
+}
+@keyframes float-bird {0%,100%{translate:0 0}50%{translate:0 -3px}}
+@keyframes soft-shadow {0%,100%{scale:1;opacity:1}50%{scale:.84;opacity:.65}}
+@keyframes crest-sway {0%,100%{rotate:-3deg}50%{rotate:3deg}}
+@keyframes look {0%,66%,69%,100%{scale:1 1}67.5%{scale:1 .08}}

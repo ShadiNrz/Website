@@ -125,44 +125,90 @@ viewer.addEventListener("click", e => {
   if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) viewer.close();
 });
 
-// Anchor the beak without easing the pointer or mirroring it at the edges.
-// The native SVG cursor remains available in dialogs and reduced-motion mode.
+// Keep the click point precise. The ornament moves independently in the margin.
 (() => {
-  const bird = document.getElementById('simorgh');
   const root = document.documentElement;
-  const enabled = matchMedia('(any-pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none)');
-  let previousX, previousTime = 0;
-  let settle;
+  const bird = document.querySelector('#simorgh');
+  const neck = bird.querySelector('.neck');
+  const wing = bird.querySelector('.plume');
+  const dot = document.querySelector('#pointer-dot');
+  const fine = matchMedia('(any-pointer:fine) and (forced-colors:none)');
+  const motion = matchMedia('(min-width:801px) and (prefers-reduced-motion:no-preference)');
+  let rest, y, target, facing, frame, last = 0, idle;
+  let px = innerWidth / 2, py = innerHeight / 2;
+  const clamp = (x, low, high) => Math.min(high, Math.max(low, x));
 
-  function release() {
-    root.classList.remove('bird-active');
-    previousTime = 0;
-    clearTimeout(settle);
+  function settle(now) {
+    frame = 0;
+    if (!fine.matches || !motion.matches) return;
+    const dt = Math.min(50, now - last);
+    last = now;
+    const distance = target - y;
+    y += distance * (1 - Math.exp(-dt / 245));
+    const angle = clamp(Math.atan2(py - y, Math.max(160, px)) * 23, -20, 14);
+    facing += (angle - facing) * (1 - Math.exp(-dt / 160));
+    bird.style.transform = 'translate(-50%,calc(' + y.toFixed(2) + 'px - 50%))';
+    neck.style.transform = 'rotate(' + facing.toFixed(2) + 'deg)';
+    if (Math.abs(distance) > .2 || Math.abs(facing - angle) > .1) request();
   }
-
-  function position(event) {
-    if (event.pointerType !== 'mouse' || viewer.open || !enabled.matches || !bird.naturalWidth) {
-      release();
+  function request() {
+    if (!frame) frame = requestAnimationFrame(settle);
+  }
+  function relax() {
+    clearTimeout(idle);
+    target = rest;
+    px = innerWidth / 2;
+    py = rest - 90;
+    request();
+  }
+  function reset() {
+    root.classList.remove('dot-active');
+    clearTimeout(idle);
+    cancelAnimationFrame(frame);
+    frame = 0;
+    facing = 0;
+    rest = y = target = Math.min(innerHeight * .74,innerHeight - 55);
+    neck.style.removeProperty('transform');
+    bird.style.removeProperty('transform');
+  }
+  function point(event) {
+    if (!fine.matches || event.pointerType !== 'mouse' || viewer.open) {
+      root.classList.remove('dot-active');
       return;
     }
-    const { clientX, clientY, timeStamp } = event;
-    const elapsed = timeStamp - previousTime;
-    const velocity = previousTime && elapsed > 0 && elapsed < 100 ? (clientX - previousX) / elapsed : 0;
-    previousX = clientX;
-    previousTime = timeStamp;
-    bird.style.translate = (clientX - 4) + 'px ' + (clientY - 6) + 'px';
-    bird.style.rotate = Math.max(-4, Math.min(4, velocity * 2)) + 'deg';
-    root.classList.add('bird-active');
-    clearTimeout(settle);
-    settle = setTimeout(() => { bird.style.rotate = '0deg'; }, 65);
+    px = event.clientX;
+    py = event.clientY;
+    dot.style.transform = 'translate3d(' + (px - 5.5) + 'px,' + (py - 5.5) + 'px,0)';
+    dot.classList.toggle('over', !!event.target.closest('a,button,summary'));
+    root.classList.add('dot-active');
+    if (!motion.matches) return;
+    // Small distant movements, a closer greeting as the mouse approaches the bird.
+    const proximity = clamp(1 - px / (innerWidth * .52),0,1);
+    target = clamp(rest + (py - rest) * (.12 + proximity * .83), 136, innerHeight - 58);
+    clearTimeout(idle);
+    idle = setTimeout(relax, 2600);
+    request();
   }
-
-  document.addEventListener('pointermove', position, { passive: true });
-  document.addEventListener('pointerdown', position, { passive: true });
-  root.addEventListener('pointerleave', release);
-  document.addEventListener('pointercancel', release);
-  document.addEventListener('visibilitychange', release);
-  window.addEventListener('blur', release);
-  window.addEventListener('resize', release);
-  enabled.addEventListener('change', release);
+  function leave() {
+    root.classList.remove('dot-active');
+    relax();
+  }
+  document.addEventListener('pointermove', point, {passive:true});
+  document.addEventListener('pointerdown', event => {
+    point(event);
+    if (!motion.matches || !root.classList.contains('dot-active')) return;
+    dot.animate([{scale:1},{scale:.75},{scale:1}],{duration:180});
+    if (px < 150 && Math.abs(py-y) < 110) {
+      wing.animate([{rotate:'0deg'},{rotate:'25deg'},{rotate:'0deg'}],
+        {duration:450,easing:'ease-in-out'});
+    }
+  }, {passive:true});
+  root.addEventListener('pointerleave', leave);
+  window.addEventListener('blur', leave);
+  window.addEventListener('resize', reset);
+  document.addEventListener('pointercancel', leave);
+  viewer.addEventListener('close', leave);
+  fine.addEventListener('change', reset);
+  motion.addEventListener('change', reset);
+  reset();
 })();
