@@ -124,3 +124,65 @@ viewer.addEventListener("click", e => {
   const rect = viewer.getBoundingClientRect();
   if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) viewer.close();
 });
+
+// Keep the bird next to the mouse and out of the way of touch and keyboard users.
+(() => {
+  const bird = document.getElementById("simorgh");
+  const enabled = matchMedia("(any-pointer: fine) and (prefers-reduced-motion: no-preference)");
+  let x, y, targetX, targetY, frame, idle, lastTime;
+  let left = false, above = false;
+
+  function hide() {
+    clearTimeout(idle);
+    cancelAnimationFrame(frame);
+    frame = 0;
+    bird.classList.remove("tracking");
+  }
+
+  function glide(now) {
+    const step = 1 - Math.exp(-Math.max(0, now - lastTime) / 45);
+    lastTime = now;
+    x += (targetX - x) * step;
+    y += (targetY - y) * step;
+    const moving = Math.hypot(targetX - x, targetY - y) > 0.5;
+    const tilt = moving ? Math.max(-9, Math.min(9, (targetX - x) / 5)) : 0;
+    bird.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) +
+      'px,0) rotate(' + tilt + 'deg) scaleX(' + (left ? -1 : 1) + ')';
+    frame = moving ? requestAnimationFrame(glide) : 0;
+  }
+
+  document.addEventListener("pointermove", event => {
+    if (!enabled.matches || event.pointerType !== "mouse" || event.buttons || viewer.open) {
+      hide();
+      return;
+    }
+    const size = bird.offsetWidth;
+    const gap = 12;
+    const spaceX = document.documentElement.clientWidth - event.clientX;
+    const spaceY = innerHeight - event.clientY;
+    // Avoid flipping back and forth when hovering near an edge.
+    left = spaceX < size + gap + (left ? 26 : 4);
+    above = spaceY < size + gap + (above ? 26 : 4);
+    targetX = event.clientX + (left ? -size - gap : gap);
+    targetY = event.clientY + (above ? -size - gap : gap);
+    if (!bird.classList.contains("tracking")) {
+      x = targetX;
+      y = targetY;
+      lastTime = performance.now();
+      glide(lastTime);
+      bird.classList.add("tracking");
+    } else if (!frame) {
+      lastTime = performance.now();
+      frame = requestAnimationFrame(glide);
+    }
+    clearTimeout(idle);
+    idle = setTimeout(hide, 2800);
+  }, { passive: true });
+
+  document.documentElement.addEventListener("pointerleave", hide);
+  document.addEventListener("keydown", hide);
+  document.addEventListener("pointerdown", hide);
+  window.addEventListener("blur", hide);
+  window.addEventListener("resize", hide);
+  enabled.addEventListener("change", hide);
+})();
