@@ -1,0 +1,173 @@
+/* A short loop from the community list into the supplied Reddit view. */
+.reddit-film {
+  --loop: 8s cubic-bezier(.48,0,.23,1) infinite;
+  container-type:inline-size;
+  display:grid;
+  grid-template-rows:20% 1fr;
+  height:clamp(185px,17vw,232px);
+  background:#0e1011;
+  color:#f3f6f8;
+  overflow:hidden;
+  border-radius:18px;
+}
+.reddit-bar {
+  display:flex;
+  align-items:center;
+  gap:3cqw;
+  padding-inline:5%;
+  border-bottom:1px solid #303639;
+}
+.reddit-bar b {
+  font-size:clamp(16px,4.25cqw,22px);
+  letter-spacing:-.06em;
+}
+.reddit-bar b::before {
+  content:"";
+  display:inline-block;
+  width:.54em;
+  height:.54em;
+  border-radius:50%;
+  background:#ff5700;
+  margin-right:.36em;
+}
+.reddit-bar span {
+  font-size:clamp(11px,2.6cqw,14px);
+  color:#aec1ca;
+  border-left:1px solid #465156;
+  padding-left:3cqw;
+}
+.reddit-scene { position:relative; min-height:0; overflow:hidden; }
+.reddit-list {
+  position:absolute;
+  inset:4% 3%;
+  margin:0;
+  padding:0;
+  list-style:none;
+  display:grid;
+  grid-template-rows:repeat(4,1fr);
+  transform-origin:14% 12.5%;
+}
+.reddit-list li { min-height:0; border-radius:9px; }
+.reddit-list a {
+  display:flex;
+  align-items:center;
+  height:100%;
+  gap:2.3cqw;
+  padding:0 3%;
+  color:inherit;
+  font-size:clamp(13px,3.15cqw,17px);
+  font-weight:550;
+  line-height:1;
+}
+.reddit-list i {
+  display:grid;
+  place-items:center;
+  background:#b7cbd6;
+  color:#101315;
+  height:65%;
+  aspect-ratio:1;
+  border-radius:50%;
+  font-size:.86em;
+  font-style:normal;
+  font-weight:750;
+}
+.reddit-list li:nth-child(2) i { background:#f5c49e; }
+.reddit-list li:nth-child(3) i { background:#c6bfdc; }
+.reddit-list li:nth-child(4) i { background:#a1d5c6; }
+.reddit-list a:focus-visible { outline-offset:-2px; outline-color:white; }
+.reddit-detail {
+  position:absolute;
+  inset:0;
+  opacity:0;
+  visibility:hidden;
+  transform-origin:14% 16%;
+  background:#0e1011;
+}
+@media(max-width:760px) { .reddit-film { height:clamp(160px,46vw,235px); } }
+@media(prefers-reduced-motion:no-preference) {
+  #reddit-preview.in-view:not(:focus-within) .reddit-list { animation:focus-community var(--loop); }
+  #reddit-preview.in-view:not(:focus-within) li:first-child { animation:highlight-community var(--loop); }
+  #reddit-preview.in-view:not(:focus-within) .reddit-detail { animation:open-community var(--loop); }
+}
+@keyframes focus-community {
+  0%,32%,92%,100% { transform:scale(1); opacity:1; }
+  44%,80% { transform:scale(1.6); opacity:0; }
+}
+@keyframes highlight-community {
+  0%,20%,95%,100% { background:transparent; }
+  29%,86% { background:#30434a; }
+}
+@keyframes open-community {
+  0%,35%,91%,100% { visibility:hidden; opacity:0; transform:scale(.62); }
+  46%,79% { visibility:visible; opacity:1; transform:scale(1); }
+}
+
+#research .campus-photo img { object-fit:cover; object-position:center 45%; }
+#spark-preview { container-type:inline-size; }
+.spark-movie {
+  --demo:10s ease-in-out infinite;
+  position:relative;
+  height:clamp(230px,65cqw,300px);
+  overflow:hidden;
+  color:#f7f8fb;
+  background:#101416;
+  border-radius:18px;
+  font-size:clamp(12px,3.55cqw,15px);
+  line-height:1.35;
+}
+.spark-avatar { display:block; position:relative; width:30px; aspect-ratio:1; border-radius:50%; flex:none; overflow:hidden; background:#fff; }
+#spark-preview .spark-avatar img { position:absolute; width:438.9%; height:auto; max-width:none; left:-22.2%; top:-44.5%; }
+.spark-intro, .spark-room { position:absolute; inset:0; }
+.spark-intro {
+  opacity:0; display:grid; justify-items:center; align-content:center; gap:12px;
+  background:radial-gradient(circle at 50% 40%,#244647,#101416 70%);
+  font-size:1.25em;
+}
+.spark-intro .spark-avatar { width:clamp(82px,26cqw,118px); box-shadow:0 0 0 6px #ffffff12,0 0 0 14px #ffffff08; margin-bottom:8px; }
+.spark-room { display:flex; flex-direction:column; }
+.spark-header { display:flex; align-items:center; gap:9px; padding:9px 4%; border-bottom:1px solid #343b3d; }
+.spark-header small { margin-left:auto; color:#b5c6ca; }
+.spark-thread { flex:1; display:grid; align-content:center; gap:9px; padding:6px 4%; position:relative; }
+.spark-question { justify-self:end; color:white; background:#1f6865; padding:7px 12px; border-radius:14px 14px 3px 14px; }
+.spark-answer { padding:9px 12px; width:90%; max-width:32em; background:#272f33; border-radius:14px 14px 14px 3px; }
+.spark-answer small { display:block; margin-bottom:3px; color:#8ee2d5; font-weight:600; }
+.spark-wait { position:absolute; top:48%; left:4%; display:flex; gap:4px; padding:10px; border-radius:16px; background:#272f33; opacity:0; }
+.spark-wait i { width:5px; height:5px; border-radius:50%; background:#c8d7da; }
+.spark-compose {
+  display:flex; align-items:center; margin:0 4% 10px; padding:6px 8px 6px 12px; gap:4px;
+  border:1px solid #3a4548; border-radius:24px; color:#9db2b9;
+}
+.spark-compose svg { flex:none; margin-left:auto; }
+.spark-type { box-sizing:content-box; position:absolute; overflow:hidden; white-space:nowrap; opacity:0; color:white; font: .96em/1.4 monospace; border-right:2px solid #7de5ce; }
+@media(prefers-reduced-motion:no-preference) {
+  #spark-preview.in-view .spark-intro { animation:show-bot var(--demo); }
+  #spark-preview.in-view .spark-room { animation:open-chat var(--demo); }
+  #spark-preview.in-view .spark-type { animation:write-query 10s steps(29,end) infinite; }
+  #spark-preview.in-view .spark-placeholder { animation:clear-input var(--demo); }
+  #spark-preview.in-view .spark-question { animation:send-query var(--demo); }
+  #spark-preview.in-view .spark-wait { animation:bot-working var(--demo); }
+  #spark-preview.in-view .spark-wait i { animation:typing-dot .65s ease infinite alternate; }
+  #spark-preview.in-view .spark-wait i:nth-child(2) { animation-delay:.15s; }
+  #spark-preview.in-view .spark-wait i:nth-child(3) { animation-delay:.3s; }
+  #spark-preview.in-view .spark-answer { animation:show-result var(--demo); }
+}
+@keyframes show-bot {
+  0%,15%,100% { opacity:1; transform:scale(1); }
+  21%,94% { opacity:0; transform:scale(.92); }
+}
+@keyframes open-chat {
+  0%,16%,100% { opacity:0; transform:translateY(12px); }
+  22%,94% { opacity:1; transform:translateY(0); }
+}
+@keyframes write-query {
+  0%,23% { opacity:0; width:0; }
+  23.1% { opacity:1; width:0; }
+  46%,50% { opacity:1; width:29ch; }
+  50.1%,100% { opacity:0; width:0; }
+}
+@keyframes clear-input { 0%,50% { opacity:0; } 51%,100% { opacity:1; } }
+@keyframes send-query { 0%,49% { opacity:0; transform:translateY(20px); } 54%,100% { opacity:1; transform:none; } }
+@keyframes bot-working { 0%,54%,65%,100% { opacity:0; } 56%,63% { opacity:1; } }
+@keyframes typing-dot { to { transform:translateY(-3px); } }
+@keyframes show-result { 0%,65% { opacity:0; transform:translateY(9px); } 70%,100% { opacity:1; transform:none; } }
+
