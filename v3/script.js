@@ -146,8 +146,9 @@ viewer.addEventListener("click", e => {
     y += (targetY - y) * step;
     const moving = Math.hypot(targetX - x, targetY - y) > 0.5;
     const tilt = moving ? Math.max(-9, Math.min(9, (targetX - x) / 5)) : 0;
+    // The ornament faces left even when it moves to the other side of the pointer.
     bird.style.transform = 'translate3d(' + Math.round(x) + 'px,' + Math.round(y) +
-      'px,0) rotate(' + tilt + 'deg) scaleX(' + (left ? -1 : 1) + ')';
+      'px,0) rotate(' + tilt + 'deg) scaleX(-1)';
     frame = moving ? requestAnimationFrame(glide) : 0;
   }
 
