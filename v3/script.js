@@ -130,7 +130,6 @@ viewer.addEventListener("click", e => {
   const root = document.documentElement;
   const bird = document.querySelector('#simorgh');
   const neck = bird.querySelector('.neck');
-  const wing = bird.querySelector('.plume');
   const dot = document.querySelector('#pointer-dot');
   const fine = matchMedia('(any-pointer:fine) and (forced-colors:none)');
   const motion = matchMedia('(min-width:801px) and (prefers-reduced-motion:no-preference)');
@@ -145,9 +144,9 @@ viewer.addEventListener("click", e => {
     last = now;
     const distance = target - y;
     y += distance * (1 - Math.exp(-dt / 245));
-    const angle = clamp(Math.atan2(py - y, Math.max(160, px)) * 23, -20, 14);
+    const angle = clamp(Math.atan2(py - y, Math.max(160, innerWidth - px)) * 23, -20, 14);
     facing += (angle - facing) * (1 - Math.exp(-dt / 160));
-    bird.style.transform = 'translate(-50%,calc(' + y.toFixed(2) + 'px - 50%))';
+    bird.style.transform = 'translate(50%,calc(' + y.toFixed(2) + 'px - 50%))';
     neck.style.transform = 'rotate(' + facing.toFixed(2) + 'deg)';
     if (Math.abs(distance) > .2 || Math.abs(facing - angle) > .1) request();
   }
@@ -183,7 +182,7 @@ viewer.addEventListener("click", e => {
     root.classList.add('dot-active');
     if (!motion.matches) return;
     // Small distant movements, a closer greeting as the mouse approaches the bird.
-    const proximity = clamp(1 - px / (innerWidth * .52),0,1);
+    const proximity = clamp(1 - (innerWidth - px) / (innerWidth * .52),0,1);
     target = clamp(rest + (py - rest) * (.12 + proximity * .83), 136, innerHeight - 58);
     clearTimeout(idle);
     idle = setTimeout(relax, 2600);
@@ -198,10 +197,6 @@ viewer.addEventListener("click", e => {
     point(event);
     if (!motion.matches || !root.classList.contains('dot-active')) return;
     dot.animate([{scale:1},{scale:.75},{scale:1}],{duration:180});
-    if (px < 150 && Math.abs(py-y) < 110) {
-      wing.animate([{rotate:'0deg'},{rotate:'25deg'},{rotate:'0deg'}],
-        {duration:450,easing:'ease-in-out'});
-    }
   }, {passive:true});
   root.addEventListener('pointerleave', leave);
   window.addEventListener('blur', leave);
