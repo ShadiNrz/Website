@@ -189,7 +189,7 @@ h1{text-align:center;font-size:clamp(30px,8.25vw,52px);margin-bottom:23px}
 }
 
 
-/* The beak, at (1,10), is the click point. Only hide the native cursor
+/* The beak, at (4,6), is the click point. Only hide the native cursor
    once the image is loaded and positioned on a mouse-equipped device. */
 #simorgh {
   position: fixed;
@@ -198,15 +198,15 @@ h1{text-align:center;font-size:clamp(30px,8.25vw,52px);margin-bottom:23px}
   z-index: 100;
   pointer-events: none;
   user-select: none;
-  width: 40px;
-  height: 44px;
-  transform-origin: 1px 10px;
+  width: 36px;
+  height: 46px;
+  transform-origin: 4px 6px;
   transition: rotate .14s ease-out;
   filter: drop-shadow(0 0 1px white) drop-shadow(0 1px 1px #36102033);
 }
 @media (any-pointer:fine) and (forced-colors:none) {
   html, html body *, html dialog::backdrop {
-    cursor: url("assets/simorgh.svg") 1 10, auto !important;
+    cursor: url("assets/simorgh.svg?v=velvet-3") 4 6, auto !important;
   }
   html.bird-active:not(:has(dialog[open])),
   html.bird-active:not(:has(dialog[open])) body,

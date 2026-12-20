@@ -150,20 +150,15 @@ viewer.addEventListener("click", e => {
     const velocity = previousTime && elapsed > 0 && elapsed < 100 ? (clientX - previousX) / elapsed : 0;
     previousX = clientX;
     previousTime = timeStamp;
-    bird.style.translate = (clientX - 1) + 'px ' + (clientY - 10) + 'px';
-    bird.style.rotate = Math.max(-9, Math.min(9, velocity * 4)) + 'deg';
+    bird.style.translate = (clientX - 4) + 'px ' + (clientY - 6) + 'px';
+    bird.style.rotate = Math.max(-4, Math.min(4, velocity * 2)) + 'deg';
     root.classList.add('bird-active');
     clearTimeout(settle);
     settle = setTimeout(() => { bird.style.rotate = '0deg'; }, 65);
   }
 
   document.addEventListener('pointermove', position, { passive: true });
-  document.addEventListener('pointerdown', event => {
-    position(event);
-    if (root.classList.contains('bird-active')) {
-      bird.animate([{scale:1}, {scale:.83,offset:.36}, {scale:1}], {duration:190, easing:'ease-out'});
-    }
-  }, { passive: true });
+  document.addEventListener('pointerdown', position, { passive: true });
   root.addEventListener('pointerleave', release);
   document.addEventListener('pointercancel', release);
   document.addEventListener('visibilitychange', release);
