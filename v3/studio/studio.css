@@ -161,3 +161,38 @@ textarea{min-height:68px}
 .add-grid svg{color:var(--purple)}
 @media(max-width:1000px){#add span{display:none}#add{padding:5px 8px}}
 @media(max-width:530px){.identity{display:none}header .devices{position:static;translate:none;margin:auto}header .actions{margin:0}header{gap:2px}}
+
+dialog:has(.library){width:548px;max-width:95vw;padding:24px;overflow:hidden}
+.library{display:flex;flex-direction:column;gap:15px;max-height:calc(90dvh - 48px)}
+.library input{border:1px solid #dfe0ea;border-radius:9px;padding:11px 14px;background:#f9f9fc;width:100%}
+.library-tabs{display:flex;gap:5px}
+.library-tabs button{flex:1;font-size:13px}
+.library-items{overflow:auto;overscroll-behavior:contain;padding:2px 4px 5px 1px;scrollbar-width:thin}
+.library-items [hidden]{display:none}
+.bucket+.bucket{margin-top:18px}
+.bucket h3{font-size:13px;color:#4b5065;margin-bottom:8px}
+.tile-grid,.shortcut-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.bucket[data-section=Content] .tile-grid,.shortcut-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tile-grid button,.shortcut-grid button{flex-direction:column;border:1px solid #e7e8f0;background:#fbfbfe;font-size:11px;gap:8px;padding:10px 1px;color:#404459}
+.tile-grid svg,.shortcut-grid svg{color:#5146bc;overflow:visible}
+.bucket[data-section=Icons] svg{color:#2d3960}
+.shortcut-grid svg{width:19px;height:19px}
+.shortcut-grid button{font-size:11.5px;padding:10px 2px}
+.shortcut-grid button:nth-child(2) svg{color:#168c84}
+.shortcut-grid button:nth-child(3) svg{color:#ad6283}
+.shortcut-grid button:nth-child(4) svg{color:#306ccc}
+.tile-grid button:hover,.shortcut-grid button:hover{border-color:#8775e3;background:#f2efff;color:var(--purple)}
+.tile-grid button[data-name=Oval] svg,.tile-grid button[data-name=Rectangle] svg{transform:scaleX(1.32) scaleY(.8)}
+#panel details summary{padding:8px 3px 3px;cursor:pointer;color:#645aa4;font-size:12px}
+#panel .align-six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#panel .align-six button{font-size:11.5px}
+#panel .tools .danger:hover{color:white}
+#panel section:has(.shortcut-grid){padding-top:13px;padding-bottom:12px}
+#panel section:has(.shortcut-grid) h3{margin-bottom:8px}
+@media(max-width:520px){
+ dialog:has(.library){padding:18px}
+ .library{max-height:calc(93dvh - 36px)}
+ .library-tabs button{padding-inline:3px}
+ .tile-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:710px){.shortcut-grid button{padding:6px 2px;gap:4px}}

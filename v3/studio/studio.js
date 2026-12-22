@@ -36,12 +36,12 @@ const paletteKeys=['primary','green','yellow','band','page','heading','body'];
 const palette=name=>Object.fromEntries(paletteKeys.map((k,i)=>[k,colors[name][i]]));
 const formats=['Original','Editorial','Centered'];
 const fonts=['DM Sans','Georgia','Arial','Trebuchet MS'];
-const limits={width:[8,190],height:[18,18000],opacity:[5,100],size:[10,86],weight:[200,900],radius:[0,100],pad:[0,95],x:[-1800,1800],y:[-2400,2400],space:[-40,140],leading:[95,230],border:[0,8],column:[24,57],gap:[0,90],max:[780,1500],scale:[75,135]};
-const choices={align:['left','center','right'],font:fonts,side:['Left','Right','Above'],shadow:['None','Soft','Lifted'],template:formats};
+const limits={gw:[8,2600],gh:[8,2600],basis:[1,8000],weightLine:[0,18],angle:[-180,180],level:[-1,15],width:[8,190],height:[18,18000],opacity:[5,100],size:[10,86],weight:[200,900],radius:[0,100],pad:[0,95],x:[-1800,1800],y:[-12000,24000],space:[-40,140],leading:[95,230],border:[0,8],column:[24,57],gap:[0,90],max:[780,1500],scale:[75,135]};
+const choices={ratio:['Keep','Free'],crop:['Fit','Cover'],paint:['Solid','Gradient','Outline'],pattern:['Solid','Dashed','Dotted'],align:['left','center','right'],font:fonts,side:['Left','Right','Above'],shadow:['None','Soft','Lifted'],template:formats};
 const pigments=[...paletteKeys,'bg','ink','edge','accent','tint'];
 // Added elements have stable IDs and a constrained, existing block as their host.
 const extraID=/^extra[1-9][0-9]{0,4}$/;
-const extraTypes=['Heading','Text','Box'];
+const extraTypes=['Heading','Text','Box','Shape','Image','Icon'];
 function addElement(type){
  const el=sel?node(sel):d.elementFromPoint(w.innerWidth*.48,w.innerHeight*.45);
  const target=el?.closest('.hero-copy,.research-copy,.publication-copy,.research-topic,.research-intro,.research-card,.research-interests,main>section');
@@ -61,13 +61,18 @@ function mountAdditions(){
  for(const [id,item] of Object.entries(defs)){
   if(!item.added)continue;
   const p=state.items[id];
-  if(!p||p.host!==item.host||p.type!==item.name){
+  if(p&&item.artType&&p.type===item.artType&&p.host!==item.host){
+   node(p.host).append(item.el);
+   item.parent=item.host=p.host;
+  }
+  if(!p||p.host!==item.host||p.type!==(item.artType||item.name)){
    item.el.remove();delete defs[id];
    if(id===sel&&!p)sel='';
   }
  }
  for(const [id,p] of Object.entries(state.items)){
   if(!extraID.test(id)||defs[id])continue;
+  if(isArtwork(p.type)){mountGraphic(id,p);continue}
   const host=node(p.host);
   let container=host;
   if(host.id==='about')container=host.querySelector('.hero-copy');
@@ -85,14 +90,7 @@ function mountAdditions(){
   Object.assign(defs[id],{host:p.host,added:true,original:'',parent:container.closest('[data-studio]')?.dataset.studio||p.host});
  }
 }
-$('#add').onclick=()=>{
- show('<h2>Add an element</h2><p>Insert into the current section, then drag to position it.</p><div class="add-grid">'+extraTypes.map((type,i)=>'<button data-insert="'+type+'">'+icon(['text','edit','box'][i],24)+type+'</button>').join('')+'</div>');
-};
-$('#dialogBody').addEventListener('click',e=>{
- const type=e.target.closest('[data-insert]')?.dataset.insert;
- if(type){dialog.close();addElement(type)}
-});
-
+$('#add').onclick=()=>library();
 const storageKey='shadi.portfolio.studio.1'+(window.portfolioSeed?.key||'');
 const defs={},groups={},historyBack=[],historyFwd=[];
 let quick,boxPick,meter,inline,styleCopy,refreshTimer,resizeQueue,boxHover;
@@ -147,6 +145,8 @@ function register(){
  all('.research-copy').forEach((el,i)=>add(el,'Project description','box','copy'+i));
  all('.publication-copy').forEach((el,i)=>add(el,'Publication details','box','pub-copy'+i));
  all('.research-card details').forEach((el,i)=>add(el,'More about this research','box','more'+i));
+ registerIcons();
+ defs.portrait.source=query('.portrait').getAttribute('src');
  for(const item of Object.values(defs)){
   item.parent=item.el.parentElement.closest('[data-studio]')?.dataset.studio;
   if(item.kind==='text'){
@@ -178,6 +178,9 @@ function validate(o){
    if(Object.hasOwn(limits,k)&&Number.isFinite(v))target[k]=clamp(v,...limits[k]);
    else if(Object.hasOwn(choices,k)&&choices[k].includes(v))target[k]=v;
    else if(pigments.includes(k)&&typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v))target[k]=v;
+   else if(k==='graphic'&&id&&(nativeIcon(id)?symbolNames.includes(v):extraID.test(id)&&(shapeNames.includes(v)||symbolNames.includes(v))))target[k]=v;
+   else if(['flipH','flipV','locked'].includes(k)&&id&&v===true)target[k]=true;
+   else if(k==='photo'&&(id==='portrait'||extraID.test(id))&&typeof v==='string'&&v.length<=3400000&&/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(v))target[k]=v;
    else if(k==='removed'&&id&&v===true)target.removed=true;
    else if(k==='runs'&&id&&Array.isArray(v)&&defs[id].parts?.length===v.length&&v.every(a=>typeof a==='string'&&a.length<=10000))target.runs=v;
    else if(id&&extraID.test(id)&&['host','type'].includes(k))target[k]=v;
@@ -191,6 +194,7 @@ function validate(o){
    if(!extraTypes.includes(props.type)||typeof props.host!=='string'||!Object.hasOwn(defs,props.host)||extraID.test(props.host)||!node(props.host).matches('.hero-copy,.research-copy,.publication-copy,.research-topic,.research-intro,.research-card,.research-interests,main>section'))throw Error();
   }else if(!Object.hasOwn(defs,id))throw Error();
   read(props,out.items[id]={},id);
+  if(isArtwork(props.type))checkArt(out.items[id]);
  }
  return out;
 }
@@ -198,12 +202,12 @@ function persist(){
  if($('#toast').querySelector('button'))$('#toast').hidden=true;
  const status=$('#status');
  try{localStorage.setItem(storageKey,JSON.stringify(state));status.textContent='Saved locally';status.className='ok'}
- catch{status.textContent='Session only';status.className=''}
+ catch{status.textContent='Session only';status.className='';toast('Browser storage is full or unavailable. Export your design to keep it.')}
  $('#undo').disabled=!historyBack.length;$('#redo').disabled=!historyFwd.length;
 }
 function record(old){
  if(JSON.stringify(old)===JSON.stringify(state))return;
- historyBack.push(old);if(historyBack.length>100)historyBack.shift();
+ historyBack.push(old);if(historyBack.length>(Object.values(old.items).some(p=>p.photo)?24:100))historyBack.shift();
  historyFwd.length=0;persist();
 }
 function change(fn,rebuild=true){
@@ -263,6 +267,11 @@ function render(){
  for(const {el,id,kind,base,original} of Object.values(defs)){
   const p=state.items[id]||{},q='[data-studio="'+id+'"]';
   if(el.style.cssText||base)el.style.cssText=base;
+  if(isVisual(id)){drawGraphic(defs[id],p);continue}
+  if(id==='portrait'){
+   const photo=el.querySelector('img'),source=p.photo||defs[id].source;
+   if(photo.getAttribute('src')!==source)photo.src=source;
+  }
   if(original!=null&&el.textContent!==(p.text??original))el.textContent=p.text??original;
   const parts=defs[id].parts;
   if(parts)parts.forEach(({node,value},i)=>{const txt=p.runs?.[i]??value;if(node.textContent!==txt)node.textContent=txt});
@@ -305,12 +314,12 @@ function render(){
   el.style.height='';el.style.objectFit='';delete el.dataset.fitMedia;
  }
  // Size inner boxes first so outer groups measure their final content.
- for(const id of Object.keys(state.items).filter(k=>state.items[k].height&&!removed(k)).sort((a,b)=>depth(b)-depth(a)))fitHeight(id);
+ for(const id of Object.keys(state.items).filter(k=>state.items[k].height&&!removed(k)&&!isVisual(k)).sort((a,b)=>depth(b)-depth(a)))fitHeight(id);
  // Keep repositioned elements inside the narrower phone canvas.
  if(w.innerWidth<=800){
   for(const id of Object.keys(state.items)){
    const p=state.items[id],el=node(id);
-   if(!p.x||removed(id))continue;
+   if(!p.x||removed(id)||isVisual(id))continue;
    const r=el.getBoundingClientRect(),z=zoomOf(el);
    const correction=r.left<0?-r.left:r.right>w.innerWidth?w.innerWidth-r.right:0;
    if(correction)el.style.translate=(p.x+correction/z)+'px '+(p.y||0)+'px';
@@ -445,9 +454,13 @@ function position(){
  quick.querySelector('[data-act=box]').hidden=defs[sel].kind==='custom'||!boxFor(sel)||!['topic','paper','box','card'].includes(defs[boxFor(sel)].kind);
  if(!quick.querySelector('[data-act=box]').hidden&&boxFor(sel)===defs[sel].parent)quick.querySelector('[data-act=parent]').hidden=true;
  quick.querySelector('[data-act=edit]').hidden=!canWrite(sel);
+ quick.querySelector('[data-act=duplicate]').hidden=!defs[sel].added;
+ if(isVisual(sel)){quick.querySelector('[data-act=box]').hidden=true;quick.querySelector('[data-act=center]').hidden=nativeIcon(sel)}else quick.querySelector('[data-act=center]').hidden=false;
  quick.hidden=!!motion?.active||r.bottom<topLimit;
  meter.hidden=!motion?.active;
  if(!quick.hidden){
+  const spin=overlay.querySelector('.spin');
+  spin.style.bottom=r.top-56<topLimit?'-76px':'-43px';
   quick.style.zoom=s;
   const qw=quick.offsetWidth*s, qh=quick.offsetHeight*s;
   const top=r.top-qh-12*s;
@@ -456,7 +469,7 @@ function position(){
   quick.style.top=y/s+'px';
  }
  if(!meter.hidden){
-  meter.textContent=motion.mode==='move'?'X '+(current().x||0)+'   Y '+(current().y||0):size;
+  meter.textContent=motion.mode==='rotate'?current().angle+'°':motion.mode==='move'?'X '+(current().x||0)+'   Y '+(current().y||0):size;
   meter.style.left=clamp(r.x+r.width/2,65,w.innerWidth-65)+'px';
   meter.style.top=clamp(r.bottom+14,topLimit,w.innerHeight-40)+'px';
  }
@@ -480,6 +493,7 @@ function startMeasure(id){
 }
 function setExtent(m,width,height,anchorX,anchorY){
  const p=state.items[m.id]??={},r=m.rect,el=node(m.id);
+ if(isVisual(m.id))return graphicResize(m,width,height,anchorX,anchorY);
  if(width!=null)p.width=+clamp(m.width*width/Math.max(r.width,1),...limits.width).toFixed(3);
  if(height!=null)p.height=clamp(Math.round(height),...limits.height);
  if(width!=null)p.x=m.x;
@@ -498,6 +512,7 @@ function begin(e){
  let id=handle?sel:e.target.closest('[data-studio]')?.dataset.studio;
  if(!id)return;
  if(e.altKey)id=boxFor(id)||id;
+ if(state.items[id]?.locked)return;
  if(e.pointerType==='touch'&&!handle)return;
  e.preventDefault();hover.hidden=boxPick.hidden=true;
  motion={...startMeasure(id),mode:handle||'move',sx:e.clientX,sy:e.clientY};
@@ -525,13 +540,20 @@ function move(e){
  if(!m.active){
   m.active=true;sel=m.id;tab='edit';
   d.body.classList.add('adjusting');
+  if(floating(sel))node(state.items[sel].host).classList.add('studio-moving');
   paint();
  }
  const p=state.items[sel]??={},r=m.rect;
- if(m.mode==='move'){
-  const x=clamp(Math.round(m.x+dx/m.zoom),Math.max(-1800,Math.ceil(m.x-r.left/m.zoom)),Math.min(1800,Math.floor(m.x+(w.innerWidth-r.right)/m.zoom)));
+ if(m.mode==='rotate'){
+  const angleAt=(x,y)=>Math.atan2(y-r.top-r.height/2,x-r.left-r.width/2);
+  const raw=(m.old.items[sel]?.angle||0)+(angleAt(e.clientX,e.clientY)-angleAt(m.sx,m.sy))*180/Math.PI;
+  const step=e.shiftKey?15:1;
+  p.angle=((Math.round(raw/step)*step+540)%360)-180;
+  render();
+ }else if(m.mode==='move'){
+  const x=clamp(Math.round(m.x+dx/m.zoom/graphicScale(sel)),Math.max(-1800,Math.ceil(m.x-r.left/m.zoom/graphicScale(sel))),Math.min(1800,Math.floor(m.x+(w.innerWidth-r.right)/m.zoom/graphicScale(sel))));
   p.x=Math.abs(x)<3?0:x;
-  p.y=clamp(Math.round(m.y+dy/m.zoom),...limits.y);if(Math.abs(p.y)<3)p.y=0;
+  p.y=clamp(Math.round(m.y+dy/m.zoom),Math.max(limits.y[0],Math.round(m.y+(-r.top-w.scrollY)/m.zoom)),limits.y[1]);if(Math.abs(p.y)<3)p.y=0;
   render();
  }else{
   const h=m.mode,west=['left','nw','sw'].includes(h),north=['top','nw','ne'].includes(h);
@@ -542,8 +564,8 @@ function move(e){
    p.size=clamp(Math.round(m.size+(Math.abs(deltaW)>Math.abs(deltaH)?deltaW:deltaH)/3),...limits.size);
    render();
   }else{
-   let width=horizontal?Math.max(28,r.width+deltaW):null;
-   let height=vertical?Math.max(24,r.height+deltaH):null;
+   let width=horizontal?Math.max(isVisual(sel)?8:28,r.width+deltaW):null;
+   let height=vertical?Math.max(isVisual(sel)?8:24,r.height+deltaH):null;
    if(corner&&(e.shiftKey||defs[sel].kind==='portrait')){
     if(Math.abs(deltaW)>Math.abs(deltaH))height=width*r.height/r.width;
     else width=height*r.width/r.height;
@@ -558,6 +580,8 @@ function finish(e){
  if(!motion)return;
  const m=motion;motion=null;
  d.body.classList.remove('adjusting');
+ query('.studio-moving')?.classList.remove('studio-moving');
+ if(e.type!=='pointercancel')dropInSection(m);
  if(e.type==='pointercancel'){state=m.old;render();paint(false);return}
  if(m.active){record(m.old);paint(false);position()}
  else choose(m.id);
@@ -601,6 +625,25 @@ function connect(){
  d.body.append(getSections);getSections.remove();
  const editor=d.createElement('style');
  editor.textContent=`
+ main>section{position:relative;isolation:isolate}
+ main>section.studio-moving{z-index:12}
+ #selection-box[data-type=nativeIcon] i.corner{width:12px;height:12px}
+ #selection-box[data-type=nativeIcon] i.corner:after{width:8px;height:8px;border-radius:2px}
+ #selection-box[data-type=nativeIcon] i[data-handle=nw]{translate:-70% -70%}
+ #selection-box[data-type=nativeIcon] i[data-handle=ne]{translate:70% -70%}
+ #selection-box[data-type=nativeIcon] i[data-handle=sw]{translate:-70% 70%}
+ #selection-box[data-type=nativeIcon] i[data-handle=corner]{translate:70% 70%}
+ #selection-box .spin{position:absolute;left:50%;bottom:-43px;translate:-50%;display:none;border:1px solid #c1b8fa;border-radius:50%;width:26px;height:26px;background:white;color:#5945ca;box-shadow:0 2px 8px #0002;pointer-events:auto;touch-action:none;cursor:grab}
+ #selection-box[data-type=graphic] .spin{display:grid;place-items:center}
+ #selection-box .spin svg{pointer-events:none}
+ #selection-box .spin:hover{color:white;background:#5945ca}
+ .studio-art{position:absolute;display:block;line-height:0;touch-action:none;user-select:none}
+ .studio-art>*,.studio-art *{pointer-events:none}
+ html.previewing .studio-art{pointer-events:none}
+ .studio-native-icon{flex-shrink:0;transform-origin:center;pointer-events:all}
+ html:not(.previewing) .studio-native-icon *{pointer-events:none}
+ html:not(.previewing) .studio-native-icon:hover{outline:2px solid #6c4ce3;outline-offset:3px;border-radius:2px}
+ .headshot img{aspect-ratio:1;object-fit:cover}
  html{overflow-anchor:none} .studio-added{white-space:pre-line;overflow-wrap:anywhere}
  html:not(.previewing){scroll-behavior:auto;overflow-x:clip}
  html:not(.previewing) [data-studio]{cursor:grab;user-select:none}
@@ -648,8 +691,9 @@ function connect(){
  boxPick.innerHTML=icon('box',15)+' Select box';
  boxPick.onclick=()=>choose(boxHover);
  overlay.innerHTML=['left','right','top','bottom','nw','ne','sw','corner'].map((key,i)=>'<i class="'+(i<2?'side':i<4?'horiz':'corner')+'" data-handle="'+key+'"></i>').join('');
+ overlay.insertAdjacentHTML('beforeend','<button class="spin" title="Rotate · Hold Shift for 15° steps" data-handle="rotate">'+icon('reset',16)+'</button>');
  const action=(key,label,ico,caption='')=>'<button data-act="'+key+'" title="'+label+'" aria-label="'+label+'">'+icon(ico,16)+caption+'</button>';
- quick.innerHTML='<button class="move" data-handle="move" title="Drag to move">'+icon('move',15)+'<span class="tag"></span></button>'+action('box','Select whole box','box','Box')+action('parent','Select parent (Esc)','parent')+action('edit','Edit text','edit')+action('center','Center horizontally','center')+action('delete','Delete selection','trash');
+ quick.innerHTML='<button class="move" data-handle="move" title="Drag to move">'+icon('move',15)+'<span class="tag"></span></button>'+action('box','Select whole box','box','Box')+action('parent','Select parent (Esc)','parent')+action('edit','Edit text','edit')+action('center','Center horizontally','center')+action('duplicate','Duplicate (⌘ / Ctrl D)','copy')+action('delete','Delete selection','trash');
  quick.addEventListener('click',e=>{
   const key=e.target.closest('button')?.dataset.act;
   if(!key||!sel)return;
@@ -657,6 +701,7 @@ function connect(){
   if(key==='parent')choose(defs[sel].parent);
   if(key==='edit')editText();
   if(key==='center')centerItem();
+  if(key==='duplicate')duplicate(sel);
   if(key==='delete')removeItem(sel);
  });
 
@@ -687,7 +732,7 @@ function connect(){
  w.addEventListener('resize',()=>{position();clearTimeout(resizeQueue);resizeQueue=setTimeout(()=>{if(!motion&&!inline){render();syncGeometry()}},80)});
  d.addEventListener('toggle',()=>{if(!inline&&!motion)render()},true);
  new ResizeObserver(position).observe(d.body);
- d.addEventListener('keydown',keys);
+ d.addEventListener('keydown',keys);installUploads();
 }
 function setView(){
  if(inline)endText(true);
@@ -705,6 +750,7 @@ function setView(){
 function keys(e){
  if(e.target.matches('input:not([type=range]),textarea,select,[contenteditable]')||dialog.open||query('dialog[open]'))return;
  if(inline||view&&e.key!=='Escape')return;
+ if(sel&&!view&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'&&defs[sel].added){e.preventDefault();duplicate(sel);return}
  if(sel&&!view&&(e.key==='Backspace'||e.key==='Delete')){
   e.preventDefault();if(!e.repeat)removeItem(sel);return;
  }
@@ -714,7 +760,7 @@ function keys(e){
   if(view)setView();else choose('');
  }else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){
   e.preventDefault();undo(e.shiftKey);
- }else if(sel&&!view&&e.key.startsWith('Arrow')&&!e.target.matches('input')){
+ }else if(sel&&!view&&!current().locked&&e.key.startsWith('Arrow')&&!e.target.matches('input')){
   const k=['ArrowUp','ArrowDown'].includes(e.key)?'y':'x';
   const amount=(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)*(e.shiftKey?10:1);
   e.preventDefault();change(()=>{const p=state.items[sel]??={};p[k]=clamp((p[k]||0)+amount,...limits[k])},false);syncInputs();
@@ -747,7 +793,7 @@ function thumb(i){
 }
 function designPanel(){
  const t=state.theme;
- return section('Layout','<div class="presets">'+formats.map((x,i)=>'<button data-key="template" data-value="'+x+'" aria-pressed="'+(t.template===x)+'">'+thumb(i)+x+'</button>').join('')+'</div>')+
+ return section('Quick add',shortcuts())+section('Layout','<div class="presets">'+formats.map((x,i)=>'<button data-key="template" data-value="'+x+'" aria-pressed="'+(t.template===x)+'">'+thumb(i)+x+'</button>').join('')+'</div>')+
  section('Color palette','<div class="swatches">'+Object.entries(colors).map(([n,cs])=>'<button data-palette="'+n+'" aria-pressed="'+paletteKeys.every((k,i)=>t[k]===cs[i])+'">'+cs.slice(0,3).map(c=>'<i style="background:'+c+'"></i>').join('')+n+'</button>').join('')+'</div>'+
  ['Primary','Research green','Research yellow','Research background','Page','Headings','Body text'].map((name,i)=>pigment(paletteKeys[i],name)).join(''))+
  section('Typography',font('DM Sans')+range('scale','Text scale',100,'%'))+
@@ -776,6 +822,7 @@ function restoreAll(){
  change(()=>Object.values(state.items).forEach(p=>delete p.removed));
 }
 function centerItem(){
+ if(floating(sel))return alignGraphic('middle');
  const el=node(sel),parent=el.parentElement,pr=parent.getBoundingClientRect(),r=el.getBoundingClientRect();
  const delta=(pr.left+pr.width/2-r.left-r.width/2)/zoomOf(el);
  change(()=>{const p=state.items[sel]??={};p.x=clamp(Math.round((p.x||0)+delta),...limits.x)});
@@ -804,7 +851,7 @@ function layerPanel(){
  const restore=gone.length?section('Removed · '+gone.length,gone.map(id=>'<div class="line"><span class="gone">'+esc(defs[id].name)+' · '+esc((node(id).textContent||'').trim().slice(0,29))+'</span>'+btn('restore','Restore','restore','data-restore="'+id+'"')+'</div>').join('')+(gone.length>1?btn('restore-all','Restore all','','class="full"'):'') ):'';
  const additions=Object.keys(state.items).filter(id=>defs[id]?.added&&!removed(id));
  const added=additions.length?section('Added elements',additions.map(id=>'<div class="line" data-id="'+id+'">'+btn('jump','<span>'+esc(defs[id].name+' · '+node(id).textContent.slice(0,25))+'</span>','','class="pick"')+btn('remove','','trash','class="danger" title="Delete"')+'</div>').join('')):'';
- return restore+added+section('Layers','<p>Drag the dots to reorder. Click a layer to select it on the page.</p>')+Object.entries(groups).map(([k,g])=>section(g.name,state.order[k].map((id,i,a)=>'<div class="line '+(sel===id?'active':'')+(removed(id)?' gone-layer':'')+'" data-id="'+id+'" data-group="'+k+'"><button class="grip" title="Drag to reorder">'+icon('grip')+'</button>'+btn('jump','<span>'+esc(defs[id].name)+'</span>','','class="pick" title="'+esc(defs[id].name)+'"')+(removed(id)?btn('restore','Restore','restore','data-restore="'+id+'"'):btn('up','','up','title="Move up" '+(!i?'disabled':''))+btn('down','','down','title="Move down" '+(i===a.length-1?'disabled':''))+btn('remove','','trash','title="Delete" class="danger"'))+'</div>').join(''))).join('')+section('',btn('edit','Edit selection','edit','class="secondary full" '+(!sel?'disabled':'')));
+ return restore+added+iconRows()+section('Layers','<p>Drag the dots to reorder. Click a layer to select it on the page.</p>')+Object.entries(groups).map(([k,g])=>section(g.name,state.order[k].map((id,i,a)=>'<div class="line '+(sel===id?'active':'')+(removed(id)?' gone-layer':'')+'" data-id="'+id+'" data-group="'+k+'"><button class="grip" title="Drag to reorder">'+icon('grip')+'</button>'+btn('jump','<span>'+esc(defs[id].name)+'</span>','','class="pick" title="'+esc(defs[id].name)+'"')+(removed(id)?btn('restore','Restore','restore','data-restore="'+id+'"'):btn('up','','up','title="Move up" '+(!i?'disabled':''))+btn('down','','down','title="Move down" '+(i===a.length-1?'disabled':''))+btn('remove','','trash','title="Delete" class="danger"'))+'</div>').join(''))).join('')+section('',btn('edit','Edit selection','edit','class="secondary full" '+(!sel?'disabled':'')));
 }
 function geo(key,label,min,max){
  return '<label><span>'+label+'</span><input type="number" aria-label="'+({w:'Width',h:'Height',x:'Horizontal',y:'Vertical'})[key]+'" data-geo="'+key+'" min="'+min+'" max="'+max+'"><small>px</small></label>';
@@ -832,6 +879,7 @@ function swatches(key){
 }
 function inspect(){
  if(!sel)return section('Select an element','<p>Click a heading, photo or box to edit it. Double-click text to type directly on the page.</p>'+btn('layers','Choose from layers','layers','class="secondary full"'));
+ if(isVisual(sel))return graphicControls(sel);
  const {el,kind,name,original,parts,parent,group}=defs[sel],p=current(),c=css(el);
  const text=kind==='text',portrait=kind==='portrait',media=kind==='media';
  const ancestors=[];let id=parent;
@@ -842,6 +890,9 @@ function inspect(){
   const arr=state.order[group];
   body+='<div class="tools">'+btn('up','Move up','up',arr[0]===sel?'disabled':'')+btn('down','Move down','down',arr.at(-1)===sel?'disabled':'')+'</div>';
  }
+ body+=iconShortcut(sel);
+ if(portrait)body+='<div class="tools">'+btn('photo','Replace photo','swap')+(p.photo?btn('restore-photo','Original','reset'):'')+'</div>';
+ if(defs[sel].added)body+=btn('clone','Duplicate','copy','class="secondary full"');
  let html=section('',body);
  const geometry=section('Size & position','<div class="geometry">'+geo('w','W',24,3000)+geo('h','H',18,18000)+geo('x','X',...limits.x)+geo('y','Y',...limits.y)+'</div>'+btn('fit','Auto size','expand','class="full auto"'));
  if(kind==='custom')html+=geometry;
@@ -912,6 +963,7 @@ function update(e,commit=false){
  const id=input.closest('[data-owner]')?.dataset.owner||sel;
  const obj=id?(state.items[id]??={}):state.theme;
  obj[k]=v;
+ if(k==='gw'&&nativeIcon(id))obj.gh=v;
  render();syncInputs(commit?null:input);
  if(commit){record(input.beforeStudio);delete input.beforeStudio}
 }
@@ -924,6 +976,7 @@ panel.onclick=e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  const id=b.closest('.line')?.dataset.id||sel;
  const {do:action,key,value,palette:color,select}=b.dataset;
+ if(visualAction(b,id))return;
  if(select)return choose(select,true,false);
  if(action==='remove')return removeItem(id);
  if(action==='restore')return restoreItem(b.dataset.restore);
@@ -939,6 +992,8 @@ panel.onclick=e=>{
   const owner=b.closest('[data-owner]')?.dataset.owner||sel;
   change(()=>{
    const obj=owner?(state.items[owner]??={}):state.theme;obj[key]=value;
+   if(key==='ratio'&&value==='Keep'&&['Circle','Ring','Square'].includes(obj.graphic))obj.gh=obj.gw;
+   if(key==='pattern'&&obj.graphic==='Dash'&&value!=='Dashed')obj.graphic='Line';
    if(key==='template'&&state.items.about)delete state.items.about.side;
   });
   if(key==='template')w.scrollTo(0,0);
@@ -994,7 +1049,7 @@ function show(html){
  $('#dialogBody').innerHTML=html;dialog.showModal();
 }
 document.addEventListener('pointerdown',()=>{if(inline)endText(true)},true);
-$('#guide').onclick=()=>show('<h2>Design your portfolio</h2><p><b>Design</b> sets the layout, overall colors and type. Choose a palette, click a swatch or type a hex value.</p><p><b>Edit</b> opens when you click the page. Drag a selection or its purple label to move it. Resize boxes from any edge or corner. Double-click text to edit it. Use Box to select an entire project group. Delete removes an item. Find it again in Layers or press Undo.</p><p><b>Layers</b> lets you reorder sections, research groups and papers with the six dots. Use the arrows for smaller moves.</p><p><b>Preview</b> hides the tools. Check both screen sizes for overlap. Press Esc to return.</p><p><b>Export</b> saves a design file. Attach that file to your chat to share your exact choices. This editor never publishes changes.</p>');
+$('#guide').onclick=()=>show('<h2>Design your portfolio</h2><p><b>Add</b> inserts shapes, icons, text or photos. Drag an image file onto the page to place it. Duplicate a new element with ⌘/Ctrl D.</p><p><b>Design</b> sets the layout, overall colors and type. Choose a palette, click a swatch or type a hex value.</p><p><b>Edit</b> opens when you click the page. Drag a selection or its purple label to move it. Resize boxes from any edge or corner. Double-click text to edit it. Use Box to select an entire project group. Delete removes an item. Find it again in Layers or press Undo.</p><p><b>Layers</b> lets you reorder sections, research groups and papers with the six dots. Use the arrows for smaller moves.</p><p><b>Preview</b> hides the tools. Check both screen sizes for overlap. Press Esc to return.</p><p><b>Export</b> saves a design file. Attach that file to your chat to share your exact choices. This editor never publishes changes.</p>');
 $('#close').onclick=()=>dialog.close();
 $('#save').onclick=()=>show('<h2>Save your design</h2><p>Download the design file and attach it to your chat. You can also reopen it here. Your public site stays unchanged.</p>'+btn('download','Download design (.json)','load','class="primary full"')+btn('copy','Copy design for chat','copy','class="secondary full"')+(window.portfolioSource?'':btn('offline','Download offline editor (.html)','load','class="full secondary"'))+btn('open','Open design file','export','class="full secondary"')+'<p class="sub">Changes are stored in this browser when available. Download a file to keep each version.</p>');
 $('#dialogBody').onclick=async e=>{
@@ -1017,7 +1072,7 @@ $('#file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
  dialog.close();
  try{
-  if(file.size>2000000)throw Error();
+  if(file.size>24000000)throw Error();
   const data=validate(JSON.parse(await file.text()));
   sel='';tab='design';change(()=>state=data);paint();toast('Design opened');
  }catch{toast('Choose a JSON design exported from this studio.')}
@@ -1039,7 +1094,7 @@ frame.onload=()=>{
  if(!frame.contentDocument?.querySelector('#about'))return;
  d=frame.contentDocument;w=frame.contentWindow;register();state=clone(initial);
  try{const saved=localStorage.getItem(storageKey);if(saved)state=validate(JSON.parse(saved));else if(window.portfolioSeed)state=validate(window.portfolioSeed.design)}catch{}
- connect();render();paint();persist();resize();
+ connect();render();paint();persist();resize();focusInterestIcon();
 };
 if(window.portfolioSource)frame.srcdoc=window.portfolioSource;
 else frame.src='../index.html?v=research-4';
@@ -1060,7 +1115,7 @@ async function offline(button){
    });
   };
   let [page,editor,fontCSS,siteCSS,demos,siteJS,editorCSS,editorJS,tree]=await Promise.all([
-   read('../index.html'),read('index.html?v=direct2'),read('../assets/fonts.css'),read('../style.css'),read('../demos.css'),read('../script.js'),read('studio.css?v=direct2'),read('studio.js?v=direct2'),asset('../assets/sarv.webp')
+   read('../index.html'),read('index.html?v=elements4'),read('../assets/fonts.css'),read('../style.css'),read('../demos.css'),read('../script.js'),read('studio.css?v=elements4'),read('studio.js?v=elements4'),asset('../assets/sarv.webp')
   ]);
   const files=[...new Set([...page.matchAll(/(?:href|src|srcset)="(\.\.\/static\/[^"#]+)(?:#still)?"/g)].map(a=>a[1]))];
   const images=await Promise.all(files.map(file=>asset('../'+file)));
@@ -1072,10 +1127,12 @@ async function offline(button){
    .replace('img[src*=privacy]','#privacy img');
   files.forEach((file,i)=>page=page.replaceAll(file,images[i]));
   const seed={key:'.'+Date.now(),design:state};
+  const elementsJS=await read('elements.js?v=elements4');
   const data='window.portfolioSeed='+JSON.stringify(seed)+';window.portfolioSource='+JSON.stringify(page)+';';
   editor=editor.replace(/<link rel="stylesheet" href="\.\.\/assets\/fonts.css">/,'')
-   .replace('<link rel="stylesheet" href="studio.css?v=direct2">',()=>'<style>'+fontCSS+editorCSS+'</style>')
-   .replace('<script src="studio.js?v=direct2"></script>',()=>script(data.replaceAll('<','\\u003c'))+script(editorJS.replaceAll('</script>','<\\/script>')));
+   .replace('<link rel="stylesheet" href="studio.css?v=elements4">',()=>'<style>'+fontCSS+editorCSS+'</style>')
+   .replace('<script src="elements.js?v=elements4"></script>',()=>script(elementsJS))
+   .replace('<script src="studio.js?v=elements4"></script>',()=>script(data.replaceAll('<','\\u003c'))+script(editorJS.replaceAll('</script>','<\\/script>')));
   const link=document.createElement('a');
   link.download='Shadi-Portfolio-Studio.html';link.href=URL.createObjectURL(new Blob([editor],{type:'text/html;charset=utf-8'}));
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
