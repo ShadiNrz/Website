@@ -424,15 +424,15 @@ viewer.addEventListener("click", e => {
 })();
 
 // Four leaves leave the portrait, follow the reader down the page and settle on the
-// cypress. Each brings a word. The words give way to the caption; the leaves stay.
+// cypress. Each brings a word that stays a few seconds beside the caption; the leaves remain.
 (() => {
   const tree=document.querySelector('.cypress'),caption=document.querySelector('.sarv-caption');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   // Position and angle on the 260 x 780 artwork, and the word a leaf carries.
   const foliage=[
-    [130,49,-88],[109,147,-111,'Courage'],[148,181,-61],[98,247,-119],
-    [167,297,-57,'Resilience'],[81,345,-124,'Authenticity'],[184,380,-56],[70,447,-126],
-    [195,495,-52,'Ambition'],[54,551,-123],[206,585,-45]
+    [130,49,-88],[109,147,-111,'Courageous'],[148,181,-61],[98,247,-119],
+    [167,297,-57,'Resilient'],[81,345,-124,'Authentic'],[184,380,-56],[70,447,-126],
+    [195,495,-52,'Ambitious'],[54,551,-123],[206,585,-45]
   ];
   const drawing='<path class="plume" d="M0 0Q6-7 22-3Q14 5 0 0Z"/><path d="M0 0Q7 3 22-3Q14 5 0 0" fill="#324e23"/>'+
     '<path class="vein" d="M-2 0Q6 1 20-2.7M5 0l3-2.8M8-.35l3.2-3.2M11-.86l3.6-2.8M14-1.46l2.9-2M6 .2l2 1.6M9-.25l2 1.5M12-.8l2 1.3"/>'+
@@ -468,7 +468,7 @@ viewer.addEventListener("click", e => {
   const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
   const mix=(a,b,t)=>a+(b-a)*t;
   // Seconds: gap between landings, one flight, and how long all the words stay.
-  const GAP=.2,FLIGHT=1.25,HOLD=1.15,LANDED=last*GAP+FLIGHT,END=LANDED+HOLD;
+  const GAP=.2,FLIGHT=1.25,HOLD=4.5,SPEAK=GAP+FLIGHT*.8,LANDED=last*GAP+FLIGHT,END=LANDED+HOLD;
   let played=0,clock=0,previous=0,request=0,busy=false,wind=0,lastY=scrollY;
   // Each leaf has its own weight, reach and rhythm.
   const nature=[{x:-.5,y:-.12,lag:1,pace:1.1},{x:.7,y:.2,lag:1.7,pace:.74},{x:-.15,y:-.28,lag:.7,pace:1.32},{x:.45,y:.1,lag:2.1,pace:.9}];
@@ -537,7 +537,7 @@ viewer.addEventListener("click", e => {
     }
     // The leaves that carry no word open quietly once the others arrive.
     settled.forEach((el,i)=>{if(!foliage[i][3])el.classList.toggle('waiting',played<LANDED*.55)});
-    caption.classList.toggle('bloom',played>=END);
+    caption.classList.toggle('bloom',played>=SPEAK);
     busy=moving||played>0&&played<END;
     if(busy)schedule();
   }
