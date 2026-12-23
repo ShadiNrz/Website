@@ -294,101 +294,92 @@ viewer.addEventListener("click", e => {
   window.addEventListener('portfolio-stop',()=>finish());
 })();
 
-// Human and AI each send ripples across the same water. When a ripple arrives,
-// that side takes on some of its color and answers with both colors.
+// Two clouds of fine grains, Human and AI. Grains keep crossing over, staying a while
+// and returning, so each cloud always carries some of the other's color.
 (() => {
-  const pool=document.querySelector('.water'),canvas=pool.querySelector('canvas');
-  const sides=[...pool.querySelectorAll('.source')];
-  const gl=canvas.getContext('webgl',{premultipliedAlpha:true,alpha:true});
+  const field=document.querySelector('.drift'),canvas=field.querySelector('canvas'),pen=canvas.getContext('2d');
+  const sides=[...field.querySelectorAll('.source')];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  if(!gl)return;
-  const CROSSING=3.5,CYCLE=3.9,LAG=.16;
-  const code=`precision highp float;
-    uniform vec2 size,human,ai;uniform float time,speed;
-    float ring(float back){return sin(back*WAVE)*exp(-pow((back-SPAN)/(SPAN*.62),2.));}
-    // x: height, y: amber, z: teal
-    vec3 pulse(vec2 p,vec2 from,float age,float own){
-      if(age<0.)return vec3(0.);
-      vec2 d=(p-from)*vec2(1.,2.05);
-      float front=age*speed,back=front-length(d);
-      if(back<-4.||back>SPAN*3.)return vec3(0.);
-      float fade=mix(1.,.5,smoothstep(0.,1.,age/CROSSING))*(1.-smoothstep(CROSSING*.98,CROSSING*1.4,age))*smoothstep(0.,.35,age);
-      float h=ring(back)*fade,carried=.62*smoothstep(SPAN*.75,SPAN*1.5,back);
-      float body=max(h,0.);
-      return vec3(h,body*mix(own,1.-own,carried),body*mix(1.-own,own,carried));
-    }
-    vec3 water(vec2 p){
-      float t=mod(time,CYCLE),l=mod(time-LAG,CYCLE);
-      return pulse(p,human,t,1.)+pulse(p,human,t+CYCLE,1.)+pulse(p,ai,l,0.)+pulse(p,ai,l+CYCLE,0.);
-    }
-    void main(){
-      vec2 p=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y);
-      vec2 q=(p/size-.5)*2.;
-      float body=smoothstep(1.,.35,pow(abs(q.x),3.)+pow(abs(q.y),2.2));
-      vec3 w=water(p);
-      float swell=sin(p.x*.021+time*.5+sin(p.y*.05))*sin(p.y*.075-time*.37)*.05;
-      vec2 e=vec2(1.2,0.);
-      float slope=(water(p+e).x-w.x)*.8+(water(p+e.yx).x-w.x)*1.2+swell*.5;
-      float sum=w.y+w.z,ink=1.-exp(-sum*2.1);
-      vec3 tint=mix(vec3(.965,.655,.205),vec3(.16,.655,.625),w.z/max(sum,.0001));
-      vec3 color=mix(vec3(.875,.935,.982)+swell*.5,tint,ink*.82);
-      color=mix(color,vec3(1.),clamp(-slope*2.6,0.,.8));
-      color*=1.-clamp(slope*.75,0.,.2);
-      float alpha=body*mix(.72,1.,ink);
-      gl_FragColor=vec4(color*alpha,alpha);
-    }`;
-  let program,at={},ratio=1,ready=false,visible=false,request=0,previous=0,clock=5.5;
-  function build(span){
-    const shader=(type,text)=>{const s=gl.createShader(type);gl.shaderSource(s,text);gl.compileShader(s);return s};
-    const number=x=>x.toFixed(4);
-    const text=code.replaceAll('WAVE',number(2.6*Math.PI/span)).replaceAll('SPAN',number(span))
-      .replaceAll('CROSSING',number(CROSSING)).replaceAll('CYCLE',number(CYCLE)).replaceAll('LAG',number(LAG));
-    program=gl.createProgram();
-    gl.attachShader(program,shader(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
-    gl.attachShader(program,shader(gl.FRAGMENT_SHADER,text));
-    gl.linkProgram(program);
-    if(!gl.getProgramParameter(program,gl.LINK_STATUS))return false;
-    gl.useProgram(program);
-    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-    const a=gl.getAttribLocation(program,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-    for(const name of ['size','human','ai','time','speed'])at[name]=gl.getUniformLocation(program,name);
-    return true;
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+  let seed=7;
+  const random=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const palette=[['232,146,20','244,176,58','214,112,34'],['18,146,138','66,140,200','72,172,152']];
+  const sprites=palette.map(set=>set.map(rgb=>{
+    const s=document.createElement('canvas');s.width=s.height=48;
+    const c=s.getContext('2d'),g=c.createRadialGradient(24,24,0,24,24,24);
+    g.addColorStop(0,'rgba('+rgb+',1)');g.addColorStop(.26,'rgba('+rgb+',.95)');
+    g.addColorStop(.38,'rgba('+rgb+',.24)');g.addColorStop(1,'rgba('+rgb+',0)');
+    c.fillStyle=g;c.fillRect(0,0,48,48);return s;
+  }));
+  let grains=[],width=0,height=0,radius=0,centers=[],middle=0,visible=false,request=0,previous=0,clock=40;
+
+  function grain(n){
+    // Most grains lie near the surface of a sphere; a few float loose around it.
+    const z=random()*2-1,turn=random()*Math.PI*2,loose=random()<.1;
+    const bright=random()<.03;
+    return {home:n%2,z,turn,far:loose?mix(1.05,1.36,random()):mix(.86,1.03,Math.sqrt(random())),
+      spin:mix(.05,.13,random()),cycle:mix(17,34,random()),start:random(),lane:random()+random()-1,
+      sway:random()*6.28,size:bright?mix(1.4,2.1,random()):mix(.45,1.05,random()**1.5),
+      alpha:bright?.9:mix(.5,.95,random()),tone:Math.floor(random()*3),bright};
   }
   function measure(){
-    const box=pool.getBoundingClientRect();
+    const box=field.getBoundingClientRect();
     if(!box.width)return;
-    ratio=Math.min(1.5,devicePixelRatio||1);
-    canvas.width=Math.round(box.width*ratio);canvas.height=Math.round(box.height*ratio);
-    const [h,m]=sides.map(el=>(el.offsetLeft)*ratio),middle=canvas.height/2;
-    ready=build(Math.max(24,Math.min(44,box.width*.042))*ratio);
-    if(!ready)return;
-    gl.viewport(0,0,canvas.width,canvas.height);
-    gl.uniform2f(at.size,canvas.width,canvas.height);
-    gl.uniform2f(at.human,h,middle);gl.uniform2f(at.ai,m,middle);
-    gl.uniform1f(at.speed,(m-h)/CROSSING);
+    const ratio=Math.min(2,devicePixelRatio||1);
+    width=box.width;height=box.height;
+    canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+    pen.setTransform(ratio,0,0,ratio,0,0);
+    middle=height/2;centers=sides.map(el=>el.offsetLeft);
+    radius=Math.min(height*.385,width*.145);
+    const count=width<500?1500:width<800?2400:3600;
+    if(grains.length!==count){seed=7;grains=Array.from({length:count},(_,n)=>grain(n))}
   }
-  // Seconds since the latest ripple from the other side arrived.
-  const since=from=>((clock-from-CROSSING)%CYCLE+CYCLE)%CYCLE;
+  function inCloud(g,side){
+    const angle=g.turn+clock*g.spin*(side?-1:1),flat=Math.sqrt(1-g.z*g.z);
+    const x=flat*Math.cos(angle),depth=flat*Math.sin(angle);
+    // Tilt the axis a little, and let the whole cloud breathe.
+    const r=radius*g.far*(1+.018*Math.sin(clock*.6+side*2+g.sway));
+    return [centers[side]+r*(x*.95+g.z*.3),middle+r*(g.z*.95-x*.3),depth];
+  }
   function paint(){
-    if(!ready)return;
-    gl.uniform1f(at.time,clock);
-    gl.drawArrays(gl.TRIANGLES,0,3);
-    sides.forEach((el,i)=>{
-      const t=since(i?0:LAG),rise=Math.min(1,t/.45);
-      el.style.setProperty('--mix',(.22+.68*rise*Math.exp(-Math.max(0,t-.6)*.75)).toFixed(3));
-      el.style.scale=(1+.075*Math.sin(Math.PI*Math.min(1,t/.75))).toFixed(4);
-    });
+    pen.clearRect(0,0,width,height);
+    const center=width/2;
+    const glow=pen.createRadialGradient(center,middle,0,center,middle,radius*.75);
+    glow.addColorStop(0,'rgba(255,196,96,.34)');glow.addColorStop(.4,'rgba(150,214,200,.13)');glow.addColorStop(1,'rgba(255,255,255,0)');
+    pen.globalAlpha=1;pen.fillStyle=glow;pen.fillRect(center-radius,middle-radius,radius*2,radius*2);
+    for(const g of grains){
+      const t=(clock/g.cycle+g.start)%1;
+      // At home, crossing, visiting, returning.
+      const p=t<.5?0:t<.68?(t-.5)/.18:t<.82?1:1-(t-.82)/.18;
+      const from=inCloud(g,g.home);
+      let x=from[0],y=from[1],depth=from[2],away=0;
+      if(p>0){
+        const to=inCloud(g,1-g.home),e=mix(p,smooth(p),.65);
+        away=Math.sin(Math.PI*e);
+        x=mix(from[0],to[0],e);
+        y=middle+(from[1]-middle)*(1-smooth(e/.52))+(to[1]-middle)*smooth((e-.48)/.52)
+          +away*(g.lane*radius*.075+Math.sin(clock*.7+g.sway+e*5)*radius*.028);
+        depth=mix(from[2],to[2],e);
+      }
+      const light=mix(mix(.42,1,(depth+1)/2),.95,away);
+      const r=g.size*mix(mix(.8,1.12,(depth+1)/2),1,away)*(width<500?2.7:3.4);
+      pen.globalAlpha=g.alpha*light;
+      pen.drawImage(sprites[g.home][g.tone],x-r,y-r,r*2,r*2);
+    }
+    pen.globalAlpha=1;
   }
   function frame(time){
     request=0;
+    if(!width)measure();
+    if(!width)return;
     if(!reduced.matches)clock+=Math.min(60,Math.max(0,time-previous))/1000;
     previous=time;paint();
     if(visible&&!reduced.matches)schedule();
   }
   function schedule(){if(!request)request=requestAnimationFrame(frame)}
-  new ResizeObserver(()=>{measure();schedule()}).observe(pool);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(pool);
+  new ResizeObserver(()=>{measure();schedule()}).observe(field);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(field);
   reduced.addEventListener('change',schedule);
 })();
 

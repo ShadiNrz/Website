@@ -398,22 +398,18 @@ h1{font-size:clamp(34px,3.28vw,46px)}
   .thoughts li:nth-child(6)::before{inset:-2px -3px 54%}
 }
 
-/* Human and AI on one body of water: each ripple reaches the other side and changes it */
-.exchange{margin-top:34px}
-.water{position:relative;height:clamp(210px,24vw,290px);isolation:isolate}
-.water canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.source{--mix:0;position:absolute;top:50%;left:17%;width:clamp(68px,8vw,96px);aspect-ratio:1;translate:-50% -50%;display:grid;place-items:center;border-radius:50%;color:var(--ink);font-size:clamp(15px,1.35vw,18px);font-weight:650;letter-spacing:-.02em;isolation:isolate;box-shadow:0 7px 16px -7px #3a648f73,inset 0 0 0 1px #ffffffb0}
+/* Human and AI as two clouds of grains that keep crossing into each other */
+.exchange{margin-top:30px}
+.drift{position:relative;height:clamp(230px,26vw,320px);isolation:isolate}
+.drift canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.source,.goal{position:absolute;top:50%;translate:-50% -50%;text-align:center;letter-spacing:-.03em;line-height:1.2;text-shadow:0 0 4px #fff,0 0 8px #fff,0 0 14px #fff,0 0 20px #fff}
+.source{left:17%;color:var(--ink);font-size:clamp(17px,1.9vw,25px);font-weight:660}
 .source.ai{left:83%}
-.source::before,.source::after{content:"";position:absolute;inset:0;border-radius:50%;z-index:-1}
-.source::before,.source.ai::after{background:radial-gradient(circle at 34% 27%,#fffaf0 4%,#ffdc9a 42%,#f6b24a)}
-.source::after,.source.ai::before{background:radial-gradient(circle at 34% 27%,#f5fffd 4%,#a9e2dc 42%,#4db5ad)}
-.source::after{opacity:var(--mix);mask-image:radial-gradient(circle at 78% 60%,#000 12%,#0000 82%)}
-.source.ai::after{mask-image:radial-gradient(circle at 22% 60%,#000 12%,#0000 82%)}
-.goal{position:absolute;top:50%;left:50%;translate:-50% -50%;text-align:center;line-height:1.22;color:var(--blue);font-size:clamp(17px,1.75vw,23px);font-weight:660;letter-spacing:-.03em;text-shadow:0 0 5px #fff,0 0 10px #fff,0 0 16px #fff,0 0 22px #fff}
-.ways{display:grid;grid-template-columns:34% 34%;justify-content:space-between;text-align:center;margin-top:6px}
+.goal{left:50%;top:calc(50% + clamp(30px,3.3vw,42px));color:var(--blue);font-size:clamp(15px,1.5vw,20px);font-weight:650}
+.ways{display:grid;grid-template-columns:34% 34%;justify-content:space-between;text-align:center;margin-top:4px}
 #interests .ways p{margin:0;font-size:clamp(14px,1.13vw,16px);line-height:1.5;text-wrap:balance}
 @media(max-width:650px){
-  .water{height:190px}.source{left:15%}.source.ai{left:85%}
+  .drift{height:180px}.source{left:16%}.source.ai{left:84%}
   .goal{max-width:6em}
   .ways{grid-template-columns:45% 45%}
 }
