@@ -89,7 +89,7 @@ filters.forEach((button) => {
 document.querySelector("#year").textContent = String(new Date().getFullYear());
 
 // Restart each short demo when it enters the viewport.
-const previews = document.querySelectorAll("#reddit-preview, #spark-preview");
+const previews = document.querySelectorAll("#reddit-preview, #care-preview, #spark-preview");
 if ("IntersectionObserver" in window) {
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -383,26 +383,99 @@ viewer.addEventListener("click", e => {
   reduced.addEventListener('change',schedule);
 })();
 
-// The cypress stands on its own. Its leaves open in place when it comes into view.
+// Leaves drift in from the corner, follow the reader down the page and settle on the
+// cypress. Each brings a word. The words give way to the caption; the leaves stay.
 (() => {
   const tree=document.querySelector('.cypress'),caption=document.querySelector('.sarv-caption');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  // Position and angle on the 260 x 780 artwork, and the word a leaf carries.
   const foliage=[
-    [130,49,-88],[109,147,-111],[148,181,-61],[98,247,-119],
-    [167,297,-57],[81,345,-124],[184,380,-56],[70,447,-126],
-    [195,495,-52],[54,551,-123],[206,585,-45]
+    [130,49,-88,'Life'],[109,147,-111,'Courage'],[148,181,-61],[98,247,-119],
+    [167,297,-57,'Authenticity'],[81,345,-124,'Steadfastness'],[184,380,-56],[70,447,-126],
+    [195,495,-52,'Dignity'],[54,551,-123,'Resilience'],[206,585,-45,'Ambition']
   ];
-  document.documentElement.classList.add('has-seeds');
+  const drawing='<path class="plume" d="M0 0Q6-7 22-3Q14 5 0 0Z"/><path d="M0 0Q7 3 22-3Q14 5 0 0" fill="#324e23"/>'+
+    '<path class="vein" d="M-2 0Q6 1 20-2.7M5 0l3-2.8M8-.35l3.2-3.2M11-.86l3.6-2.8M14-1.46l2.9-2M6 .2l2 1.6M9-.25l2 1.5M12-.8l2 1.3"/>'+
+    '<path d="M-2 0Q6 1 20-2.7" fill="none" stroke="#eed190" stroke-width=".57"/>';
+  const sizeOf=i=>2.3+(i%3)*.21;
   tree.innerHTML='<svg class="foliage" viewBox="0 0 260 780" aria-hidden="true"><defs>'+
     '<linearGradient id="leaf-green" x1="0" y1=".3" x2=".93" y2=".8"><stop stop-color="#203d26"/><stop offset=".5" stop-color="#23643c"/><stop offset="1" stop-color="#57813e"/></linearGradient></defs>'+
-    foliage.map(([x,y,angle],i)=>{
-      const size=2.3+(i%3)*.21;
-      return '<g transform="translate('+x+' '+y+') rotate('+angle+') scale('+size+' '+(x<130?-size:size)+')"><g class="leaf" style="--order:'+i+'">'+
-        '<path class="plume" d="M0 0Q6-7 22-3Q14 5 0 0Z"/><path d="M0 0Q7 3 22-3Q14 5 0 0" fill="#324e23"/>'+
-        '<path class="vein" d="M-2 0Q6 1 20-2.7M5 0l3-2.8M8-.35l3.2-3.2M11-.86l3.6-2.8M14-1.46l2.9-2M6 .2l2 1.6M9-.25l2 1.5M12-.8l2 1.3"/>'+
-        '<path d="M-2 0Q6 1 20-2.7" fill="none" stroke="#eed190" stroke-width=".57"/></g></g>';
-    }).join('')+'</svg>';
-  new IntersectionObserver(([entry],watch)=>{
-    if(!entry.isIntersecting)return;
-    tree.classList.add('grown');caption.classList.add('bloom');watch.disconnect();
-  },{threshold:.55}).observe(tree);
+    foliage.map(([x,y,angle,word],i)=>'<g transform="translate('+x+' '+y+') rotate('+angle+') scale('+sizeOf(i)+' '+(x<130?-1:1)*sizeOf(i)+')"><g class="leaf waiting'+(word?' carried':'')+'">'+drawing+'</g></g>').join('')+'</svg>'+
+    foliage.map(([x,,,word])=>word?'<span class="virtue'+(x<130?' left':'')+'">'+word+'</span>':'').join('');
+  document.documentElement.classList.add('has-seeds');
+  const settled=[...tree.querySelectorAll('.leaf')],words=[...tree.querySelectorAll('.virtue')];
+  const sky=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  sky.classList.add('leaf-flight');sky.setAttribute('aria-hidden','true');
+  document.body.append(sky);
+  const flying=foliage.map((f,i)=>({f,i})).filter(({f})=>f[3]).map(({f,i},order)=>{
+    const node=document.createElementNS(sky.namespaceURI,'g');
+    node.innerHTML=drawing;sky.append(node);
+    return {node,f,i,order,word:words[order],home:settled[i]};
+  });
+  const last=flying.length-1;
+  const clamp=x=>Math.max(0,Math.min(1,x));
+  const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+  const mix=(a,b,t)=>a+(b-a)*t;
+  // Seconds: gap between landings, one flight, and how long all the words stay.
+  const GAP=.34,FLIGHT=1.5,HOLD=2.3,LANDED=last*GAP+FLIGHT,END=LANDED+HOLD;
+  let played=0,clock=0,previous=0,request=0,busy=false;
+
+  function layout(){
+    const scale=Math.min(tree.clientWidth/260,tree.clientHeight/780),mid=tree.clientWidth/2,top=(tree.clientHeight-scale*780)/2;
+    for(const {f:[x,y,angle],i,word} of flying){
+      const reach=22*sizeOf(i),turn=angle*Math.PI/180,side=x<130?-1:1;
+      word.style.left=mid+(x-130+reach*Math.cos(turn))*scale+side*6+'px';
+      word.style.top=top+(y+reach*Math.sin(turn)*.72)*scale+'px';
+    }
+    schedule();
+  }
+  function finish(){
+    settled.forEach(el=>el.classList.remove('waiting'));words.forEach(el=>el.classList.remove('shown'));
+    caption.classList.add('bloom');sky.style.display='none';
+  }
+  function draw(time){
+    request=0;
+    if(reduced.matches){finish();return}
+    const dt=Math.min(60,Math.max(0,time-previous))/1000;previous=time;clock+=dt;
+    const t=tree.getBoundingClientRect(),h=innerHeight,small=innerWidth<=650;
+    const seen=(Math.min(t.bottom,h)-Math.max(t.top,0))/t.height;
+    // Play once the tree is in view. Scrolling well away lifts the leaves off again.
+    if(seen>.6)played=Math.min(END,played+dt);
+    else if(t.top>h+40)played=Math.max(0,Math.min(played,LANDED)-dt*3);
+    const scale=Math.min(t.width/260,t.height/780);
+    const treeX=t.left+t.width/2-130*scale,treeY=t.top+(t.height-780*scale)/2;
+    const page=scrollY/Math.max(1,document.documentElement.scrollHeight-h);
+    const gutter=Math.max(small?7:13,Math.min(44,(innerWidth-Math.min(1140,innerWidth*.9))*.25));
+    let moving=false;
+    for(const {node,f:[x,y,angle],i,order,word,home} of flying){
+      const enter=smooth((scrollY-60-order*95)/420),fly=smooth((played-order*GAP)/FLIGHT);
+      const landed=fly>=1;
+      home.classList.toggle('waiting',!landed);
+      word.classList.toggle('shown',landed&&played<END);
+      node.style.display=landed||enter<=0?'none':'';
+      if(landed||enter<=0)continue;
+      moving=true;
+      const flutter=Math.sin(clock*1.15+order*1.7),drift=Math.sin(scrollY*.006+order*1.3);
+      const railX=gutter+flutter*(small?1.5:5)+drift*(small?1.5:5);
+      const railY=h*mix(.36,.6,page)+(order-last/2)*Math.min(46,h*.062)+Math.cos(clock*.9+order)*4;
+      const x0=mix(-30,railX,enter),y0=mix(-20-order*8,railY,enter);
+      const arc=Math.sin(Math.PI*fly);
+      const px=mix(x0,treeX+x*scale,fly)+arc*(x<130?-12:46),py=mix(y0,treeY+y*scale,fly)-arc*(34+order*5);
+      const size=mix(small?.72:1.05,sizeOf(i)*scale,fly);
+      const spin=mix(62+flutter*20+drift*24+(1-enter)*160,angle,fly)+arc*70*(order%2?1:-1);
+      node.setAttribute('transform','translate('+px+' '+py+') rotate('+spin+') scale('+size+' '+(x<130&&fly>.5?-size:size)+')');
+      node.style.opacity=Math.min(1,enter*1.6)*mix(small?.75:.92,1,fly);
+    }
+    // The leaves that carry no word open quietly once the others arrive.
+    settled.forEach((el,i)=>{if(!foliage[i][3])el.classList.toggle('waiting',played<LANDED*.55)});
+    caption.classList.toggle('bloom',played>=END);
+    busy=moving||played>0&&played<END;
+    if(busy)schedule();
+  }
+  function schedule(){if(!request)request=requestAnimationFrame(draw)}
+  new ResizeObserver(layout).observe(tree);
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('resize',schedule);
+  reduced.addEventListener('change',schedule);
+  layout();
 })();
