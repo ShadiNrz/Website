@@ -30,7 +30,7 @@ document.addEventListener("click", (event) => {
 });
 window.matchMedia("(min-width: 801px)").addEventListener("change", closeMenu);
 
-const sections = [...document.querySelectorAll("main > section[id]:not(#interests)")];
+const sections = [...document.querySelectorAll("main > section[id]")];
 let scrollPending = false;
 function updateNavigation() {
   let activeId = sections[0].id;
@@ -254,7 +254,7 @@ viewer.addEventListener("click", e => {
     const narrow=innerWidth<=800;
     const horizontal=narrow?Math.max(49,Math.min(74,intro.left+intro.width*.085)):
       rect.left+parseFloat(getComputedStyle(hero.querySelector('.art-credit')).left)+parseFloat(getComputedStyle(room).height)*125/470;
-    const vertical=narrow?intro.top+intro.height*.46:portrait.top+portrait.height/2-7;
+    const vertical=narrow?intro.top+intro.height*.46:portrait.top+portrait.height/2;
     mural.style.setProperty('--room-x',horizontal-rect.left+'px');
     mural.style.setProperty('--room-y',vertical-rect.top+'px');
   }
