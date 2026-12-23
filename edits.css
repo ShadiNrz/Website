@@ -8,8 +8,4 @@ main :is(section,article,figure,figcaption,div,h1,h2,h3,h4,p,a,span,summary){min
 .socials a{color:#2456bd}
 .socials a :is(span,small,strong){color:inherit!important}
 #interests .eyebrow svg,.publication-filters,.image-credit,#publications .eyebrow{display:none!important}
-#candle-title{translate:-3px -77px;position:relative;z-index:1}
-#candle .tags span{position:relative;z-index:1;translate:0 39px}
-#candle .tags span+span{translate:0 37px}
 .research-topic[aria-labelledby=genai]{background-color:#fff}
-#genai,#security{color:#ffcb32}

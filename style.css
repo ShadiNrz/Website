@@ -429,16 +429,16 @@ h1{font-size:clamp(34px,3.28vw,46px)}
 .virtue.left.shown{translate:-100% -50%}
 @media print{.leaf-flight{display:none}}
 /* The whole room stands at the left, clear of the edge and of the introduction */
-.hero{--room-h:clamp(252px,27vw,392px);--room-w:calc(var(--room-h)*.532);--room-left:max(20px,calc(var(--gutter) - 78px))}
+.hero{--room-h:clamp(244px,25.5vw,372px);--room-w:calc(var(--room-h)*.532);--room-left:var(--gutter)}
 .blue-room{opacity:.6;height:var(--room-h)}
 .door-scene:not(.opening) .blue-room{mask-image:none}
 .art-credit{white-space:normal;color:#5b7189;font-size:12.5px;line-height:1.5;font-weight:450}
 .art-credit strong{display:block;color:#1b568a;font-size:13.5px;font-weight:660;letter-spacing:-.01em}
 .art-credit span{color:#8496aa}
 @media(min-width:801px){
-  .introduction{grid-template-columns:61% 34%;padding-bottom:104px}
-  .hero .hero-copy{padding-left:calc(var(--room-left) + var(--room-w) + 32px - var(--gutter))}
-  .art-credit{left:var(--room-left);translate:none;bottom:22px;margin:0;max-width:min(560px,60vw)}
+  .introduction{grid-template-columns:61% 34%;padding-bottom:80px}
+  .hero .hero-copy{padding-left:calc(var(--room-left) + var(--room-w) + clamp(24px,2.6vw,38px) - var(--gutter))}
+  .art-credit{left:var(--room-left);translate:none;bottom:20px;margin:0;max-width:min(560px,60vw)}
 }
 @media(max-width:800px){
   .blue-room{opacity:.27;height:min(54%,390px)}
@@ -495,3 +495,15 @@ h1{font-size:clamp(34px,3.28vw,46px)}
 .publication-venue small,.venue-detail,.award,.paper-link{font-size:13px}
 #contact .eyebrow{gap:0;padding:0;margin-inline:0;translate:none}
 #contact .eyebrow .dot{display:none}
+/* Section dots close the title, so nothing hangs outside the page columns */
+#interests .eyebrow::before,.section-heading h2::before,#research-heading::before{position:static;display:none;content:none}
+#interests .eyebrow::after,.section-heading h2::after{content:"";display:inline-block;width:.32em;height:.32em;margin-left:.28em;border-radius:50%;background:var(--gold)}
+#research-heading{display:block}
+#research-heading::after{margin-left:.28em}
+.about-prose p,.research-interests p,.profile-bio p,.research-copy p,.publication h3{text-wrap:pretty}
+/* The launch card leads with its title, then its labels, with even spacing */
+#candle .research-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+#candle-title{order:-1;margin:0 0 12px}
+#genai,#security{color:#a67500}
+#candle .tags{margin:0 0 12px}
+.project-facts{text-wrap:wrap}

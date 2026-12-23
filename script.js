@@ -529,7 +529,7 @@ viewer.addEventListener("click", e => {
       const roll=mix(1,.42+.58*Math.abs(Math.cos(beat*.62+drift)),enter*(1-fly));
       node.setAttribute('transform','translate('+px+' '+py+') rotate('+spin+') scale('+size+' '+(x<130&&fly>.5?-size:size)*roll+')');
       const goal=word.getBoundingClientRect(),words=innerWidth>800?1:0;
-      const beside=px+mix(-14*unit,-2,enter),held=roomy?mix(beside,Math.max(37,Math.min(side-34,beside)),enter):beside;
+      const beside=px+mix(-14*unit,-2,enter),held=roomy?mix(beside,Math.max(37,Math.min(side-41,beside)),enter):beside;
       tag.setAttribute('x',mix(held,goal.left+goal.width/2,fly));
       tag.setAttribute('y',mix(py+mix((order<2?16:30)*unit,30,enter),goal.top+goal.height/2+4,fly));
       tag.style.opacity=roomy?words*smooth((enter-.35)/.5):Math.max(0,fly*2-1);
