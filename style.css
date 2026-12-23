@@ -502,3 +502,5 @@ html:has(.door-scene.opening) main>section:not(.hero),html.arriving main>section
 .footer>.made{display:inline-flex}
 @media(max-width:650px){.footer{flex-wrap:wrap}}
 .hero{overflow-x:clip}
+.paper-preview .paper-links{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 11px}
+.paper-preview .paper-links a{margin:0;white-space:nowrap}
