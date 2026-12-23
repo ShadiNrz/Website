@@ -294,109 +294,101 @@ viewer.addEventListener("click", e => {
   window.addEventListener('portfolio-stop',()=>finish());
 })();
 
-// Grains of light drift between paired words and meet in the glass.
+// Human and AI each send ripples across the same water. When a ripple arrives,
+// that side takes on some of its color and answers with both colors.
 (() => {
-  const map=document.querySelector('.network');
-  const canvas=map.querySelector('canvas'),pen=canvas.getContext('2d');
-  const glass=map.querySelector('.glass');
-  const terms=[...map.querySelectorAll('li')];
+  const pool=document.querySelector('.water'),canvas=pool.querySelector('canvas');
+  const sides=[...pool.querySelectorAll('.source')];
+  const gl=canvas.getContext('webgl',{premultipliedAlpha:true,alpha:true});
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
-  const mix=(a,b,t)=>a+(b-a)*t;
-  const random=n=>{const x=Math.sin(n*127.1+11.7)*43758.5453;return x-Math.floor(x)};
-  const warm=[[240,150,30],[247,181,62],[232,122,44]],cool=[[32,150,146],[72,146,204],[86,178,160]];
-  let shape=null,grains=[],visible=false,request=0,clock=20,previous=0,focus=-1;
-
-  function sprite(color){
-    const s=document.createElement('canvas');s.width=s.height=64;
-    const c=s.getContext('2d'),g=c.createRadialGradient(32,32,0,32,32,32),rgb=color.join();
-    g.addColorStop(0,'rgba('+rgb+',1)');g.addColorStop(.2,'rgba('+rgb+',.92)');
-    g.addColorStop(.3,'rgba('+rgb+',.28)');g.addColorStop(1,'rgba('+rgb+',0)');
-    c.fillStyle=g;c.fillRect(0,0,64,64);return s;
-  }
-  const warmSprites=warm.map(sprite),coolSprites=cool.map(sprite);
-
-  function measure(){
-    const box=map.getBoundingClientRect();
-    if(!box.width)return;
-    const small=box.width<500,ratio=Math.min(2,devicePixelRatio||1);
-    canvas.width=Math.round(box.width*ratio);canvas.height=Math.round(box.height*ratio);
-    pen.setTransform(ratio,0,0,ratio,0,0);
-    const rows=[0,1,2,3,4].map(k=>[terms[k],terms[k+6]].map((el,side)=>{
-      const r=el.getBoundingClientRect(),style=getComputedStyle(el);
-      return {x:(side?r.left+parseFloat(style.paddingLeft):r.right-parseFloat(style.paddingRight))-box.left,
-        y:r.top+r.height/2-box.top};
-    }));
-    const left=rows[0][0].x,right=rows[0][1].x,cx=(left+right)/2,cy=(rows[2][0].y+rows[2][1].y)/2;
-    const size=Math.min(330,(right-left)*(small?1.16:.72));
-    glass.style.width=size+'px';
-    glass.style.left=cx-size*.513+'px';
-    glass.style.top=cy-size*.5+'px';
-    map.style.setProperty('--prism-base',cy+size*.275+'px');
-    shape={rows,left,right,cx,cy,size,width:box.width,height:box.height};
-    const each=small?9:19;
-    if(grains.length!==each*5)grains=Array.from({length:each*5},(_,n)=>({
-      pair:n%5,back:random(n+3)<.5,start:random(n+31),pace:mix(12,23,random(n+57)),
-      lane:random(n+83)-.5,size:mix(.75,2.5,random(n+101)**2.2),sway:random(n+149)*6.28,tone:n%3
-    }));
-    map.classList.add('in-motion');
-  }
-
-  function place(g,u,time){
-    const {rows,left,right,cy,size}=shape,a=rows[g.pair][0],b=rows[g.pair][1];
-    const band=cy+size*.045+((g.pair-2)*.034+g.lane*.09)*size;
-    const y=u<.5?mix(a.y,band,smooth(u/.4)):mix(band,b.y,smooth((u-.6)/.4));
-    const drift=Math.sin(Math.PI*u)*(Math.sin(time*.34+g.sway)*4+g.lane*13);
-    return [mix(left+4,right-4,u),y+drift];
-  }
-
-  function paint(){
-    const {cx,size,width,height}=shape;
-    pen.clearRect(0,0,width,height);
-    for(const g of grains){
-      const t=(clock/g.pace+g.start)%1,u=g.back?1-t:t;
-      const [x,y]=place(g,u,clock);
-      const inside=Math.abs(x-cx)/(size*.24),turn=smooth((x-cx)/(size*.42)+.5);
-      let alpha=Math.min(1,Math.sin(Math.PI*u)*2.6)*mix(.55,.95,g.size/2.5);
-      if(inside<1)alpha*=mix(.5,1,smooth(inside));
-      if(focus>=0)alpha*=focus===g.pair?1.15:.22;
-      const r=g.size*(focus===g.pair?1.25:1)*4.4;
-      for(const [set,part] of [[warmSprites,1-turn],[coolSprites,turn]]){
-        if(part<.02)continue;
-        pen.globalAlpha=Math.min(1,alpha*part);
-        pen.drawImage(set[g.tone],x-r,y-r,r*2,r*2);
-      }
+  if(!gl)return;
+  const CROSSING=3.5,CYCLE=3.9,LAG=.16;
+  const code=`precision highp float;
+    uniform vec2 size,human,ai;uniform float time,speed;
+    float ring(float back){return sin(back*WAVE)*exp(-pow((back-SPAN)/(SPAN*.62),2.));}
+    // x: height, y: amber, z: teal
+    vec3 pulse(vec2 p,vec2 from,float age,float own){
+      if(age<0.)return vec3(0.);
+      vec2 d=(p-from)*vec2(1.,2.05);
+      float front=age*speed,back=front-length(d);
+      if(back<-4.||back>SPAN*3.)return vec3(0.);
+      float fade=mix(1.,.5,smoothstep(0.,1.,age/CROSSING))*(1.-smoothstep(CROSSING*.98,CROSSING*1.4,age))*smoothstep(0.,.35,age);
+      float h=ring(back)*fade,carried=.62*smoothstep(SPAN*.75,SPAN*1.5,back);
+      float body=max(h,0.);
+      return vec3(h,body*mix(own,1.-own,carried),body*mix(1.-own,own,carried));
     }
-    pen.globalAlpha=1;
+    vec3 water(vec2 p){
+      float t=mod(time,CYCLE),l=mod(time-LAG,CYCLE);
+      return pulse(p,human,t,1.)+pulse(p,human,t+CYCLE,1.)+pulse(p,ai,l,0.)+pulse(p,ai,l+CYCLE,0.);
+    }
+    void main(){
+      vec2 p=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y);
+      vec2 q=(p/size-.5)*2.;
+      float body=smoothstep(1.,.35,pow(abs(q.x),3.)+pow(abs(q.y),2.2));
+      vec3 w=water(p);
+      float swell=sin(p.x*.021+time*.5+sin(p.y*.05))*sin(p.y*.075-time*.37)*.05;
+      vec2 e=vec2(1.2,0.);
+      float slope=(water(p+e).x-w.x)*.8+(water(p+e.yx).x-w.x)*1.2+swell*.5;
+      float sum=w.y+w.z,ink=1.-exp(-sum*2.1);
+      vec3 tint=mix(vec3(.965,.655,.205),vec3(.16,.655,.625),w.z/max(sum,.0001));
+      vec3 color=mix(vec3(.875,.935,.982)+swell*.5,tint,ink*.82);
+      color=mix(color,vec3(1.),clamp(-slope*2.6,0.,.8));
+      color*=1.-clamp(slope*.75,0.,.2);
+      float alpha=body*mix(.72,1.,ink);
+      gl_FragColor=vec4(color*alpha,alpha);
+    }`;
+  let program,at={},ratio=1,ready=false,visible=false,request=0,previous=0,clock=5.5;
+  function build(span){
+    const shader=(type,text)=>{const s=gl.createShader(type);gl.shaderSource(s,text);gl.compileShader(s);return s};
+    const number=x=>x.toFixed(4);
+    const text=code.replaceAll('WAVE',number(2.6*Math.PI/span)).replaceAll('SPAN',number(span))
+      .replaceAll('CROSSING',number(CROSSING)).replaceAll('CYCLE',number(CYCLE)).replaceAll('LAG',number(LAG));
+    program=gl.createProgram();
+    gl.attachShader(program,shader(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+    gl.attachShader(program,shader(gl.FRAGMENT_SHADER,text));
+    gl.linkProgram(program);
+    if(!gl.getProgramParameter(program,gl.LINK_STATUS))return false;
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const a=gl.getAttribLocation(program,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+    for(const name of ['size','human','ai','time','speed'])at[name]=gl.getUniformLocation(program,name);
+    return true;
   }
-
+  function measure(){
+    const box=pool.getBoundingClientRect();
+    if(!box.width)return;
+    ratio=Math.min(1.5,devicePixelRatio||1);
+    canvas.width=Math.round(box.width*ratio);canvas.height=Math.round(box.height*ratio);
+    const [h,m]=sides.map(el=>(el.offsetLeft)*ratio),middle=canvas.height/2;
+    ready=build(Math.max(24,Math.min(44,box.width*.042))*ratio);
+    if(!ready)return;
+    gl.viewport(0,0,canvas.width,canvas.height);
+    gl.uniform2f(at.size,canvas.width,canvas.height);
+    gl.uniform2f(at.human,h,middle);gl.uniform2f(at.ai,m,middle);
+    gl.uniform1f(at.speed,(m-h)/CROSSING);
+  }
+  // Seconds since the latest ripple from the other side arrived.
+  const since=from=>((clock-from-CROSSING)%CYCLE+CYCLE)%CYCLE;
+  function paint(){
+    if(!ready)return;
+    gl.uniform1f(at.time,clock);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    sides.forEach((el,i)=>{
+      const t=since(i?0:LAG),rise=Math.min(1,t/.45);
+      el.style.setProperty('--mix',(.22+.68*rise*Math.exp(-Math.max(0,t-.6)*.75)).toFixed(3));
+      el.style.scale=(1+.075*Math.sin(Math.PI*Math.min(1,t/.75))).toFixed(4);
+    });
+  }
   function frame(time){
     request=0;
-    if(!shape)measure();
-    if(!shape)return;
-    clock+=Math.min(60,Math.max(0,time-previous))/1000;previous=time;
-    paint();
+    if(!reduced.matches)clock+=Math.min(60,Math.max(0,time-previous))/1000;
+    previous=time;paint();
     if(visible&&!reduced.matches)schedule();
   }
   function schedule(){if(!request)request=requestAnimationFrame(frame)}
-  function refresh(){measure();schedule()}
-
-  terms.forEach((term,i)=>{
-    if(i===5)return;
-    const pair=i<5?i:i-6;
-    const highlight=active=>{
-      focus=active?pair:-1;
-      terms[pair].classList.toggle('paired',active);
-      terms[pair+6].classList.toggle('paired',active);
-      schedule();
-    };
-    term.addEventListener('pointerenter',()=>highlight(true));
-    term.addEventListener('pointerleave',()=>highlight(false));
-  });
-  new ResizeObserver(refresh).observe(map);
-  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(map);
-  document.fonts.ready.then(refresh);
-  window.addEventListener('portfolio-layout',refresh);
+  new ResizeObserver(()=>{measure();schedule()}).observe(pool);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(pool);
   reduced.addEventListener('change',schedule);
 })();
 
