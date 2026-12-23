@@ -17,10 +17,15 @@ main :is(section,article,figure,figcaption,div,h1,h2,h3,h4,p,a,span,summary){min
 #candle .tags span+span{translate:0 37px}
 .research-topic[aria-labelledby=genai]{background-color:#fff}
 #genai,#security{color:#ffcb32}
-#publications{translate:6px -48px;z-index:1;min-height:1184px}
+#publications{translate:6px -48px;z-index:1}
+@media(min-width:801px){#publications{min-height:1184px}}
 #publications-heading{color:#15376e;font-size:28px;translate:24px 19px;position:relative;z-index:1}
-.edit-tag{background:#c6eae1;color:#30415b;font-size:12px;margin:16px auto 0;flex-shrink:0;width:29.656%;max-width:none;translate:var(--shift,98px) 83px;position:relative;z-index:1;white-space:pre-line}
 .edit-dot{position:absolute;pointer-events:none;border-radius:50%;background:#ffcb32;width:18px;height:18px}
 #dot-interests{left:-4px;top:57px;z-index:2}
-#dot-research{left:74px;top:63px;z-index:3}
 #dot-publications{left:-4px;top:83px;z-index:4}
+@media(max-width:800px){
+  #publications{translate:none}
+  #publications-heading{translate:24px 0}
+  #dot-publications{display:none}
+  #publications-heading::before{content:"";position:absolute;left:-22px;top:50%;width:11px;height:11px;margin-top:-5px;border-radius:50%;background:#ffcb32}
+}
