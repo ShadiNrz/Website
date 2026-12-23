@@ -294,219 +294,132 @@ viewer.addEventListener("click", e => {
   window.addEventListener('portfolio-stop',()=>finish());
 })();
 
-// Each term has one seed. The same eleven elements travel to the embroidered cypress.
+// Grains of light drift between paired words and meet in the glass.
 (() => {
   const map=document.querySelector('.network');
-  const caption=document.querySelector('.sarv-caption');
-  const tree=document.querySelector('.cypress');
-  const fabric=map.querySelector('svg');
+  const canvas=map.querySelector('canvas'),pen=canvas.getContext('2d');
+  const glass=map.querySelector('.glass');
   const terms=[...map.querySelectorAll('li')];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const colors=['#ef900a','#ffb000','#eb7610','#ed9700','#f68b00','#ff9900',
-                '#ffa800','#f07b00','#ee9a05','#f6a300','#ec7208'];
-  const layer=document.createElementNS(fabric.namespaceURI,'svg');
-  layer.setAttribute('aria-hidden','true');
-  layer.classList.add('seed-flight');
-  document.body.append(layer);
-  document.documentElement.classList.add('has-seeds');
-  // Short, tapered sprigs grow from a fixed stem on the embroidered edge.
-  layer.innerHTML='<defs><linearGradient id="leaf-green" x1="0" y1=".3" x2=".93" y2=".8">'+
-    '<stop stop-color="#203d26"/><stop offset=".5" stop-color="#23643c"/><stop offset="1" stop-color="#57813e"/>'+
-    '</linearGradient></defs>';
-  const nodes=terms.map((term,i)=>{
-    term.style.setProperty('--amber',colors[i]);
-    const node=document.createElementNS(fabric.namespaceURI,'g');
-    node.style.color=colors[i];
-    node.innerHTML='<circle class="halo" r="9"/><circle class="kernel" fill="currentColor" r="5"/>'+
-      '<g><path class="plume" d="M0 0Q6-7 22-3Q14 5 0 0Z"/>'+
-      '<path d="M0 0Q7 3 22-3Q14 5 0 0" fill="#324e23"/>'+
-      '<path class="vein" d="M-2 0Q6 1 20-2.7M5 0l3-2.8M8-.35l3.2-3.2M11-.86l3.6-2.8M14-1.46l2.9-2M6 .2l2 1.6M9-.25l2 1.5M12-.8l2 1.3"/>'+
-      '<path d="M-2 0Q6 1 20-2.7" fill="none" stroke="#eed190" stroke-width=".57"/></g>';
-    layer.append(node);
-    const [halo,dot,leaf]=node.children;
-    return {node,halo,dot,leaf};
-  });
-  const clamp=x=>Math.max(0,Math.min(1,x));
-  const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+  const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
   const mix=(a,b,t)=>a+(b-a)*t;
-  let seeds=[],request=0,dirty=true,arrival=0,previous=0;
+  const random=n=>{const x=Math.sin(n*127.1+11.7)*43758.5453;return x-Math.floor(x)};
+  const warm=[[240,150,30],[247,181,62],[232,122,44]],cool=[[32,150,146],[72,146,204],[86,178,160]];
+  let shape=null,grains=[],visible=false,request=0,clock=20,previous=0,focus=-1;
+
+  function sprite(color){
+    const s=document.createElement('canvas');s.width=s.height=64;
+    const c=s.getContext('2d'),g=c.createRadialGradient(32,32,0,32,32,32),rgb=color.join();
+    g.addColorStop(0,'rgba('+rgb+',1)');g.addColorStop(.2,'rgba('+rgb+',.92)');
+    g.addColorStop(.3,'rgba('+rgb+',.28)');g.addColorStop(1,'rgba('+rgb+',0)');
+    c.fillStyle=g;c.fillRect(0,0,64,64);return s;
+  }
+  const warmSprites=warm.map(sprite),coolSprites=cool.map(sprite);
+
   function measure(){
-    dirty=false;
-    const rect=map.getBoundingClientRect();
-    if(!rect.width){seeds=[];return}
-    const radius=parseFloat(getComputedStyle(map).getPropertyValue('--seed'))/2;
-    seeds=terms.map((el,i)=>{
+    const box=map.getBoundingClientRect();
+    if(!box.width)return;
+    const small=box.width<500,ratio=Math.min(2,devicePixelRatio||1);
+    canvas.width=Math.round(box.width*ratio);canvas.height=Math.round(box.height*ratio);
+    pen.setTransform(ratio,0,0,ratio,0,0);
+    const rows=[0,1,2,3,4].map(k=>[terms[k],terms[k+6]].map((el,side)=>{
       const r=el.getBoundingClientRect(),style=getComputedStyle(el);
-      const x=i<5?r.right-parseFloat(style.paddingRight)-radius:
-        i===5?r.left+r.width/2:r.left+parseFloat(style.paddingLeft)+radius;
-      return {x:x-rect.left,y:(i===5?r.bottom-radius:r.top+r.height/2)-rect.top,radius};
-    });
-    buildPrism(rect);
+      return {x:(side?r.left+parseFloat(style.paddingLeft):r.right-parseFloat(style.paddingRight))-box.left,
+        y:r.top+r.height/2-box.top};
+    }));
+    const left=rows[0][0].x,right=rows[0][1].x,cx=(left+right)/2,cy=(rows[2][0].y+rows[2][1].y)/2;
+    const size=Math.min(330,(right-left)*(small?1.16:.72));
+    glass.style.width=size+'px';
+    glass.style.left=cx-size*.513+'px';
+    glass.style.top=cy-size*.5+'px';
+    map.style.setProperty('--prism-base',cy+size*.275+'px');
+    shape={rows,left,right,cx,cy,size,width:box.width,height:box.height};
+    const each=small?9:19;
+    if(grains.length!==each*5)grains=Array.from({length:each*5},(_,n)=>({
+      pair:n%5,back:random(n+3)<.5,start:random(n+31),pace:mix(12,23,random(n+57)),
+      lane:random(n+83)-.5,size:mix(.75,2.5,random(n+101)**2.2),sway:random(n+149)*6.28,tone:n%3
+    }));
     map.classList.add('in-motion');
   }
 
-  // A glass prism stands for co-evolution. Dots cross it in both directions and change color.
-  const mote=(fill)=>'<circle class="mote" r="1.7" fill="'+fill+'"/>';
-  let prism=null,motes=[];
-  function buildPrism(rect){
-    const left=seeds[0].x,right=seeds[6].x,cx=(left+right)/2,cy=(seeds[2].y+seeds[8].y)/2;
-    const half=Math.min(112,(right-left)*(rect.width<500?.29:.235)),tall=half*1.66;
-    const top=cy-tall*.56,base=top+tall;
-    seeds[5].x=cx;seeds[5].y=cy;
-    prism={left,right,cx,cy,top,base,half,tall};
-    map.style.setProperty('--prism-base',base+'px');
-    const ridge=cx+half*.24,foot=base+half*.13;
-    const at=(...p)=>p.map(n=>n.toFixed(1)).join(' ');
-    fabric.innerHTML='<defs>'+
-      '<linearGradient id="glass-a" x1="0" y1="1" x2=".8" y2="0"><stop stop-color="#8fbde8" stop-opacity=".5"/><stop offset=".55" stop-color="#e3effa" stop-opacity=".42"/><stop offset="1" stop-color="#ffffff" stop-opacity=".7"/></linearGradient>'+
-      '<linearGradient id="glass-b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7fbff" stop-opacity=".8"/><stop offset="1" stop-color="#6d9fd6" stop-opacity=".5"/></linearGradient>'+
-      '<linearGradient id="glass-warm" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ffb52a" stop-opacity=".38"/><stop offset=".5" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#17948c" stop-opacity=".32"/></linearGradient>'+
-      '</defs>'+
-      '<ellipse cx="'+cx+'" cy="'+(foot+2)+'" rx="'+half*1.02+'" ry="'+half*.07+'" fill="#6d93bd" opacity=".13"/>'+
-      '<g class="prism" stroke-linejoin="round">'+
-      '<path d="M'+at(cx,top)+'L'+at(ridge,foot)+'L'+at(cx-half,base)+'Z" fill="url(#glass-a)"/>'+
-      '<path d="M'+at(cx,top)+'L'+at(cx+half,base-half*.06)+'L'+at(ridge,foot)+'Z" fill="url(#glass-b)"/>'+
-      '<path d="M'+at(cx,top)+'L'+at(cx+half,base-half*.06)+'L'+at(ridge,foot)+'L'+at(cx-half,base)+'Z" fill="url(#glass-warm)" stroke="#8db3dd" stroke-width="1"/>'+
-      '<path d="M'+at(cx,top)+'L'+at(ridge,foot)+'" fill="none" stroke="#ffffff" stroke-width="1.8"/>'+
-      '<path d="M'+at(cx,top)+'L'+at(ridge,foot)+'" fill="none" stroke="#9dbfe3" stroke-width=".6"/>'+
-      '</g><g class="motes"></g>';
-    const small=rect.width<500,each=small?3:5;
-    const group=fabric.querySelector('.motes');
-    group.innerHTML=Array(5*each).fill(mote('#ef900a')).join('');
-    motes=[...group.children].map((el,n)=>({el,pair:n%5,offset:(n*.618)%1,pace:8.5+(n*2.3)%4.5,back:n%2===1}));
+  function place(g,u,time){
+    const {rows,left,right,cy,size}=shape,a=rows[g.pair][0],b=rows[g.pair][1];
+    const band=cy+size*.045+((g.pair-2)*.034+g.lane*.09)*size;
+    const y=u<.5?mix(a.y,band,smooth(u/.4)):mix(band,b.y,smooth((u-.6)/.4));
+    const drift=Math.sin(Math.PI*u)*(Math.sin(time*.34+g.sway)*4+g.lane*13);
+    return [mix(left+4,right-4,u),y+drift];
   }
-  // Travel straight to the glass, bend at each face, then on to the paired word.
-  function track(pair,u){
-    const {left,right,cx,cy,top,half,tall}=prism;
-    const enter=cy+(pair-2)*tall*.052,reach=half*(enter-top)/tall;
-    const stops=[[left,seeds[pair].y],[cx-reach,enter-tall*.03],[cx+reach,enter+tall*.03],[right,seeds[pair+6].y]];
-    const spans=[0,1,2].map(k=>Math.hypot(stops[k+1][0]-stops[k][0],stops[k+1][1]-stops[k][1]));
-    let d=clamp(u)*(spans[0]+spans[1]+spans[2]),k=0;
-    while(k<2&&d>spans[k])d-=spans[k++];
-    const f=spans[k]?d/spans[k]:0;
-    return [mix(stops[k][0],stops[k+1][0],f),mix(stops[k][1],stops[k+1][1],f)];
+
+  function paint(){
+    const {cx,size,width,height}=shape;
+    pen.clearRect(0,0,width,height);
+    for(const g of grains){
+      const t=(clock/g.pace+g.start)%1,u=g.back?1-t:t;
+      const [x,y]=place(g,u,clock);
+      const inside=Math.abs(x-cx)/(size*.24),turn=smooth((x-cx)/(size*.42)+.5);
+      let alpha=Math.min(1,Math.sin(Math.PI*u)*2.6)*mix(.55,.95,g.size/2.5);
+      if(inside<1)alpha*=mix(.5,1,smooth(inside));
+      if(focus>=0)alpha*=focus===g.pair?1.15:.22;
+      const r=g.size*(focus===g.pair?1.25:1)*4.4;
+      for(const [set,part] of [[warmSprites,1-turn],[coolSprites,turn]]){
+        if(part<.02)continue;
+        pen.globalAlpha=Math.min(1,alpha*part);
+        pen.drawImage(set[g.tone],x-r,y-r,r*2,r*2);
+      }
+    }
+    pen.globalAlpha=1;
   }
-  const warm=[239,144,10],light=[255,205,96],cool=[23,148,140];
-  const tint=(x)=>{
-    const f=smooth((x-prism.cx)/(prism.half*1.1)+.5);
-    const [from,to,part]=f<.5?[warm,light,f*2]:[light,cool,f*2-1];
-    return 'rgb('+from.map((v,k)=>Math.round(mix(v,to[k],part))).join()+')';
-  };
-  let clock=0;
-  function wander(i){
-    if(i===5)return [prism.cx+Math.sin(clock*.8)*prism.half*.1,prism.cy+Math.cos(clock*.62)*prism.half*.07];
-    const pair=i<5?i:i-6;
-    // Rest at a word, cross to its partner, rest, and return.
-    const phase=(clock/11+pair*.17+(i<5?0:.04))%1;
-    const swing=phase<.5?phase*2:2-phase*2;
-    const u=smooth(swing*1.3-.15);
-    return track(pair,i<5?u:1-u);
+
+  function frame(time){
+    request=0;
+    if(!shape)measure();
+    if(!shape)return;
+    clock+=Math.min(60,Math.max(0,time-previous))/1000;previous=time;
+    paint();
+    if(visible&&!reduced.matches)schedule();
   }
+  function schedule(){if(!request)request=requestAnimationFrame(frame)}
+  function refresh(){measure();schedule()}
+
   terms.forEach((term,i)=>{
-    const pair=i<5?i:i-6;
     if(i===5)return;
-    function highlight(active){
+    const pair=i<5?i:i-6;
+    const highlight=active=>{
+      focus=active?pair:-1;
       terms[pair].classList.toggle('paired',active);
       terms[pair+6].classList.toggle('paired',active);
-    }
+      schedule();
+    };
     term.addEventListener('pointerenter',()=>highlight(true));
     term.addEventListener('pointerleave',()=>highlight(false));
   });
-  // Positions are relative to the contained 260 x 780 artwork, from its crown down.
+  new ResizeObserver(refresh).observe(map);
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(map);
+  document.fonts.ready.then(refresh);
+  window.addEventListener('portfolio-layout',refresh);
+  reduced.addEventListener('change',schedule);
+})();
+
+// The cypress stands on its own. Its leaves open in place when it comes into view.
+(() => {
+  const tree=document.querySelector('.cypress'),caption=document.querySelector('.sarv-caption');
   const foliage=[
     [130,49,-88],[109,147,-111],[148,181,-61],[98,247,-119],
     [167,297,-57],[81,345,-124],[184,380,-56],[70,447,-126],
     [195,495,-52],[54,551,-123],[206,585,-45]
   ];
-  function draw(time){
-    request=0;
-    if(dirty)measure();
-    const r=map.getBoundingClientRect(),t=tree.getBoundingClientRect();
-    const h=innerHeight,small=innerWidth<=650;
-    if(!r.width||!t.width||!seeds.length||r.top>=t.top){
-      layer.style.display='none';map.classList.remove('in-motion');caption.classList.add('bloom');return;
-    }
-    map.classList.add('in-motion');
-    const scale=Math.min(t.width/260,t.height/780);
-    const treeTop=t.top+(t.height-scale*780)/2;
-    const treeX=t.left+(t.width-scale*260)/2;
-    const bottom=document.documentElement.scrollHeight-scrollY-h;
-    const approach=Math.min(h-treeTop,450);
-    // Leave enough room for the full transition even on a very tall screen.
-    const target=clamp(approach/Math.max(1,Math.min(240,approach+Math.max(0,bottom)-24)));
-    const still=reduced.matches;
-    const dt=Math.max(1,Math.min(70,time-previous));
-    previous=time;
-    if(still||t.top>h+90)arrival=target;
-    else if(Math.abs(target-arrival)>.001){
-      arrival+=Math.sign(target-arrival)*Math.min(Math.abs(target-arrival),dt/1190);
-      schedule();
-    }else arrival=target;
-    caption.classList.toggle('bloom',still || arrival>=.999);
-    const leaving=still?0:smooth((Math.min(h*.32,280)-r.top)/Math.min(162,h*.24));
-    // The dots slow down as they leave, so each one departs from where it is.
-    if(!still){
-      clock+=dt/1000*(1-leaving);
-      if(leaving<1&&r.top<h&&r.bottom>0)schedule();
-    }
-    for(const {el,pair,offset,pace,back} of motes){
-      const u=(clock/pace+offset)%1,[x,y]=track(pair,back?1-u:u);
-      el.setAttribute('cx',x);el.setAttribute('cy',y);el.setAttribute('fill',tint(x));
-      el.setAttribute('opacity',.62*Math.min(1,Math.sin(Math.PI*u)*2.2)*(1-leaving));
-    }
-    layer.style.display=(r.top>h||still&&r.bottom<0&&t.top>h)?'none':'';
-    if(layer.style.display==='none')return;
-    const documentGap=parseFloat(getComputedStyle(map.closest('#interests')).paddingBottom)||40;
-    const margin=Math.min(42,Math.max(8,r.left*.5));
-    const travel=clamp((h*.32-r.bottom)/Math.max(1,t.top-r.bottom-h*.53));
-    const length=Math.min(224,h*.28);
-    const mid=h*(.38+.24*travel);
-    for(const [i,{node,halo,dot,leaf}] of nodes.entries()){
-      const s=seeds[i];
-      const [sx,sy]=still?[s.x,s.y]:wander(i);
-      const order=i<5?2*i:i===5?10:2*(i-6)+1;
-      const phase=order/10;
-      const gather=smooth((leaving-phase*.16)/.84);
-      const reach=still?(t.top<h&&r.bottom<0?1:0):smooth((arrival-phase*.62)/.38);
-      const [tx,ty,angle]=foliage[order];
-      // Collapse along the same afterglow, then travel below the terms to the empty gutter.
-      const railX=margin,railY=mid+length*(phase-.5);
-      const center=seeds[5];
-      const fold=smooth(gather/.36);
-      const lower=smooth((gather-.30)/.26);
-      const across=smooth((gather-.52)/.32);
-      const drop=smooth((gather-.82)/.18);
-      const x0=mix(mix(r.left+sx,r.left+center.x,fold),railX,across);
-      const junction=r.top+center.y;
-      const baseline=r.bottom+Math.min(16,(documentGap*.42));
-      const y0=mix(mix(mix(r.top+sy,junction,fold),baseline,lower),railY,drop);
-      const sway=Math.sin(Math.PI*reach);
-      const x=mix(x0,treeX+scale*tx,reach)+sway*(tx<130?-5:12);
-      const y=mix(y0,treeTop+scale*ty,reach)-sway*(26+phase*35);
-      const grow=smooth((reach-.6)/.4);
-      const radius=mix(s.radius+(i===5?1.75:0),small?3.25:4.25,gather);
-      node.setAttribute('transform','translate('+x+' '+y+')');
-      node.style.color=gather>0?'color-mix(in srgb,'+tint(sx)+','+colors[i]+' '+Math.round(gather*100)+'%)':tint(sx);
-      halo.setAttribute('r',radius*1.82);
-      halo.style.opacity=.17*(1-grow)*(1-.38*gather);
-      dot.setAttribute('r',radius*(1-grow));
-      const side=tx<130?-1:1;
-      const size=grow*scale*(2.3+(order%3)*.21);
-      leaf.setAttribute('transform','rotate('+(angle+(1-grow)*12)+') scale('+size+' '+(side*size)+')');
-    }
-  }
-  function schedule(){if(!request)request=requestAnimationFrame(draw)}
-  function refresh(){dirty=true;schedule()}
-  new ResizeObserver(refresh).observe(map);
-  new ResizeObserver(schedule).observe(tree);
-  new ResizeObserver(schedule).observe(document.body);
-  document.fonts.ready.then(refresh);
-  window.addEventListener('resize',refresh);
-  window.addEventListener('scroll',schedule,{passive:true});
-  window.addEventListener('portfolio-layout',refresh);
-  new IntersectionObserver(([entry])=>{
-    fabric.classList.toggle('offscreen',!entry.isIntersecting);
-  }).observe(map);
-  reduced.addEventListener('change',schedule);
-  schedule();
+  document.documentElement.classList.add('has-seeds');
+  tree.innerHTML='<svg class="foliage" viewBox="0 0 260 780" aria-hidden="true"><defs>'+
+    '<linearGradient id="leaf-green" x1="0" y1=".3" x2=".93" y2=".8"><stop stop-color="#203d26"/><stop offset=".5" stop-color="#23643c"/><stop offset="1" stop-color="#57813e"/></linearGradient></defs>'+
+    foliage.map(([x,y,angle],i)=>{
+      const size=2.3+(i%3)*.21;
+      return '<g transform="translate('+x+' '+y+') rotate('+angle+') scale('+size+' '+(x<130?-size:size)+')"><g class="leaf" style="--order:'+i+'">'+
+        '<path class="plume" d="M0 0Q6-7 22-3Q14 5 0 0Z"/><path d="M0 0Q7 3 22-3Q14 5 0 0" fill="#324e23"/>'+
+        '<path class="vein" d="M-2 0Q6 1 20-2.7M5 0l3-2.8M8-.35l3.2-3.2M11-.86l3.6-2.8M14-1.46l2.9-2M6 .2l2 1.6M9-.25l2 1.5M12-.8l2 1.3"/>'+
+        '<path d="M-2 0Q6 1 20-2.7" fill="none" stroke="#eed190" stroke-width=".57"/></g></g>';
+    }).join('')+'</svg>';
+  new IntersectionObserver(([entry],watch)=>{
+    if(!entry.isIntersecting)return;
+    tree.classList.add('grown');caption.classList.add('bloom');watch.disconnect();
+  },{threshold:.55}).observe(tree);
 })();

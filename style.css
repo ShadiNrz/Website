@@ -398,10 +398,21 @@ h1{font-size:clamp(34px,3.28vw,46px)}
   .thoughts li:nth-child(6)::before{inset:-2px -3px 54%}
 }
 
-/* The prism and its dots */
+/* A glass prism between Human and AI, with grains of light passing through */
 .network{background:none}
-.network>ul{z-index:1}
-.thoughts li:nth-child(6){top:calc(var(--prism-base,70%) + 20px);translate:-50% 0;gap:0}
-.thoughts li:nth-child(6)::after{display:none}
-.thoughts li:nth-child(6)::before{display:none}
-@media(max-width:650px){.thoughts li:nth-child(6){top:calc(var(--prism-base,70%) + 12px)}}
+.network>ul{position:relative;z-index:2}
+.network .glass{position:absolute;z-index:0;height:auto;aspect-ratio:1;max-width:none;pointer-events:none}
+.network canvas{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none}
+.thoughts li::after{visibility:hidden}
+.thoughts li:nth-child(6){top:calc(var(--prism-base,80%) + 10px);translate:-50% 0;gap:0;font-weight:640}
+.thoughts li:nth-child(6)::after,.thoughts li:nth-child(6)::before{display:none}
+.thoughts li{transition:color .3s ease}
+/* The cypress and its own leaves */
+.cypress{position:relative}
+.foliage{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.leaf .plume{fill:url(#leaf-green);stroke:#b19b60;stroke-width:.8}
+.leaf .vein{fill:none;stroke:#ecd198;stroke-width:.5;opacity:.73;stroke-linecap:round}
+@media(prefers-reduced-motion:no-preference){
+  .leaf{transform:scale(0) rotate(14deg);transition:transform 1s cubic-bezier(.2,.8,.3,1) calc(var(--order)*85ms)}
+  .grown .leaf{transform:none}
+}
