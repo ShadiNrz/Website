@@ -111,6 +111,17 @@ details p{margin-top:12px}
 .paper-image-link img{object-fit:contain;height:clamp(176px,17vw,255px);transition:transform .5s}
 .paper-image-link:hover img{transform:scale(1.025)}
 .paper-image-link img[src*=privacy]{object-fit:cover;object-position:top}
+/* GenAI@Mines short film */
+.survey-stage{position:relative}
+.survey-film{outline:1px solid #e4e6eb;outline-offset:-1px;background:#fafaf9}
+.survey-film video{display:block;width:100%;height:100%;aspect-ratio:8/5;object-fit:contain}
+.survey-film:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.survey-toggle:not([hidden]){position:absolute;bottom:6px;right:7px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--ink);background:#fff;border:1px solid #d8dee7}
+.survey-toggle::after{content:"";border-left:9px solid currentColor;border-block:6px solid transparent;margin-left:2px}
+.survey-toggle.playing::after{width:4px;height:10px;border:0;border-inline:3px solid currentColor;box-sizing:content-box;margin:0}
+.survey-toggle:hover{color:var(--blue);border-color:currentColor}
+#viewer video{display:block;width:100%;max-height:69dvh;margin:16px auto 0;aspect-ratio:8/5}
+#viewer:has(video) :is(img,#full-size){display:none}
 .paper-preview figcaption{margin-top:9px;text-align:center;font-size:12px;color:var(--quiet)}
 .paper-preview figcaption br{display:none}
 .paper-preview figcaption a{margin-left:6px;display:inline-block;text-decoration:underline;text-underline-offset:3px}

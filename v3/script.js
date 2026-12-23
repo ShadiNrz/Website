@@ -104,10 +104,76 @@ if ("IntersectionObserver" in window) {
 
 const viewer = document.getElementById("viewer");
 const full = document.querySelector("#full-size");
+// Keep this silent loop local to the survey card. A manual pause survives scrolling.
+const surveyFilm = document.querySelector(".survey-film video");
+const toggleSurvey = document.querySelector(".survey-toggle");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let inFrame = false;
+let stopped = reduceMotion.matches;
+
+function reflectPlayback() {
+  const playing = !surveyFilm.paused;
+  toggleSurvey.classList.toggle("playing", playing);
+  toggleSurvey.setAttribute("aria-label", playing ? "Pause survey animation" : "Play survey animation");
+}
+
+function playSurvey() {
+  if (inFrame && !document.hidden && !viewer.open && !stopped) {
+    surveyFilm.play().catch(reflectPlayback);
+  } else {
+    surveyFilm.pause();
+  }
+}
+
+toggleSurvey.hidden = false;
+surveyFilm.muted = true;
+surveyFilm.addEventListener("play", reflectPlayback);
+surveyFilm.addEventListener("pause", reflectPlayback);
+toggleSurvey.addEventListener("click", () => {
+  stopped = !surveyFilm.paused;
+  playSurvey();
+});
+reduceMotion.addEventListener("change", () => {
+  stopped = reduceMotion.matches;
+  playSurvey();
+});
+document.addEventListener("visibilitychange", playSurvey);
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver(([entry]) => {
+    inFrame = entry.intersectionRatio >= 0.2;
+    playSurvey();
+  }, {threshold: 0.2}).observe(surveyFilm);
+} else {
+  inFrame = true;
+  playSurvey();
+}
+
+function expandSurvey() {
+  const expanded = surveyFilm.cloneNode(false);
+  expanded.controls = true;
+  expanded.muted = true;
+  expanded.currentTime = surveyFilm.currentTime;
+  viewer.querySelector("#view-title").textContent = "GenAI Survey in Higher Education";
+  viewer.append(expanded);
+  surveyFilm.pause();
+  viewer.showModal();
+  expanded.play().catch(() => { /* The native controls are available. */ });
+  viewer.addEventListener("close", () => {
+    expanded.pause();
+    if (!stopped && expanded.readyState) surveyFilm.currentTime = expanded.currentTime;
+    expanded.remove();
+    playSurvey();
+  }, {once: true});
+}
+
 for (const link of document.querySelectorAll('[aria-haspopup="dialog"]')) {
   link.addEventListener("click", event => {
     if (!viewer.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    if (link.classList.contains("survey-film")) {
+      expandSurvey();
+      return;
+    }
     const art = link.querySelector("img");
     const enlarged = viewer.querySelector("img");
     enlarged.src = art.currentSrc || art.src;
