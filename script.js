@@ -312,8 +312,7 @@ viewer.addEventListener("click", e => {
   // Short, tapered sprigs grow from a fixed stem on the embroidered edge.
   layer.innerHTML='<defs><linearGradient id="leaf-green" x1="0" y1=".3" x2=".93" y2=".8">'+
     '<stop stop-color="#203d26"/><stop offset=".5" stop-color="#23643c"/><stop offset="1" stop-color="#57813e"/>'+
-    '</linearGradient></defs><path fill="none" stroke="#e8a128" stroke-width="1.15" opacity=".6"/>';
-  const thread=layer.lastElementChild;
+    '</linearGradient></defs>';
   const nodes=terms.map((term,i)=>{
     term.style.setProperty('--amber',colors[i]);
     const node=document.createElementNS(fabric.namespaceURI,'g');
@@ -342,39 +341,66 @@ viewer.addEventListener("click", e => {
         i===5?r.left+r.width/2:r.left+parseFloat(style.paddingLeft)+radius;
       return {x:x-rect.left,y:(i===5?r.bottom-radius:r.top+r.height/2)-rect.top,radius};
     });
-    const center=seeds[5],left=seeds[0].x,right=seeds[6].x;
-    const lines=[],lights=[];
-    const steps=rect.width<500?5:10;
-    function edge(index,k,t){
-      const point=seeds[index+k],next=seeds[index+Math.min(k+1,4)];
-      return mix(point.y,next.y,t);
-    }
-    // Fine strands converge at a common tangent. The lights cross it in both directions.
-    const step=(right-left)/2;
-    for(let i=0;i<=4*steps;i++){
-      const k=Math.floor(i/steps),u=i%steps/steps;
-      const y1=edge(0,k,u),y2=edge(6,k,u);
-      const track='M'+left+' '+y1+' C'+(left+step*.36)+' '+y1+' '+(center.x-step*.26)+' '+center.y+' '+center.x+' '+center.y+
-        ' S'+(right-step*.36)+' '+y2+' '+right+' '+y2;
-      const major=u===0;
-      lines.push('<path class="strand" data-pair="'+(major?k:'')+'" d="'+track+'" stroke="url(#threads)" stroke-width="'+(major?1.1:.72)+'" opacity="'+(major ? .86 : .52)+'"/>');
-      if(major || (i+2)%steps===0){
-        const index=lights.length, speed=6.5+(index*2.7)%5, reverse=index%2===1;
-        const hue=['#ee901a','#039995','#ffb11c','#d97911','#149b96'][index%5];
-        const r=major?2.45:1.6, style='--duration:'+speed+'s;--delay:-'+(index*1.28+.83)+'s;--way:'+(reverse?'alternate-reverse':'alternate');
-        const light=(width,opacity)=>'<path d="'+track+'" pathLength="100" stroke="currentColor" stroke-width="'+width+'" opacity="'+opacity+'" stroke-dasharray=".01 101" stroke-linecap="round"/>';
-        lights.push('<g class="glimmer" style="'+style+'" color="'+hue+'">'+light(r*5,.12)+light(r*3,.21)+light(r*1.52,1)+'</g>');
-      }
-    }
-    const guide=[-.32,0,.32].map(f=>{
-      const x=center.x+step*f;
-      return '<path d="M'+x+' '+(center.y-rect.height*.29)+'v'+rect.height*.58+'" stroke="url(#axis)" stroke-width=".8"/>';
-    });
-    fabric.innerHTML='<defs><linearGradient id="threads" gradientUnits="userSpaceOnUse" x1="'+left+'" x2="'+right+'">'+
-      '<stop stop-color="#699ebd"/><stop offset=".4" stop-color="#e69b3e"/><stop offset=".5" stop-color="#ff9a04"/><stop offset=".6" stop-color="#e69b3e"/><stop offset="1" stop-color="#439e97"/></linearGradient>'+
-      '<linearGradient id="axis" x2="0" y2="1"><stop stop-color="#44868a" stop-opacity=".05"/><stop offset=".5" stop-color="#44868a" stop-opacity=".45"/><stop offset="1" stop-color="#44868a" stop-opacity=".05"/></linearGradient></defs>'+
-      '<g fill="none">'+guide.join('')+lines.join('')+lights.join('')+'</g>';
+    buildPrism(rect);
     map.classList.add('in-motion');
+  }
+
+  // A glass prism stands for co-evolution. Dots cross it in both directions and change color.
+  const mote=(fill)=>'<circle class="mote" r="1.7" fill="'+fill+'"/>';
+  let prism=null,motes=[];
+  function buildPrism(rect){
+    const left=seeds[0].x,right=seeds[6].x,cx=(left+right)/2,cy=(seeds[2].y+seeds[8].y)/2;
+    const half=Math.min(112,(right-left)*(rect.width<500?.29:.235)),tall=half*1.66;
+    const top=cy-tall*.56,base=top+tall;
+    seeds[5].x=cx;seeds[5].y=cy;
+    prism={left,right,cx,cy,top,base,half,tall};
+    map.style.setProperty('--prism-base',base+'px');
+    const ridge=cx+half*.24,foot=base+half*.13;
+    const at=(...p)=>p.map(n=>n.toFixed(1)).join(' ');
+    fabric.innerHTML='<defs>'+
+      '<linearGradient id="glass-a" x1="0" y1="1" x2=".8" y2="0"><stop stop-color="#8fbde8" stop-opacity=".5"/><stop offset=".55" stop-color="#e3effa" stop-opacity=".42"/><stop offset="1" stop-color="#ffffff" stop-opacity=".7"/></linearGradient>'+
+      '<linearGradient id="glass-b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7fbff" stop-opacity=".8"/><stop offset="1" stop-color="#6d9fd6" stop-opacity=".5"/></linearGradient>'+
+      '<linearGradient id="glass-warm" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ffb52a" stop-opacity=".38"/><stop offset=".5" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#17948c" stop-opacity=".32"/></linearGradient>'+
+      '</defs>'+
+      '<ellipse cx="'+cx+'" cy="'+(foot+2)+'" rx="'+half*1.02+'" ry="'+half*.07+'" fill="#6d93bd" opacity=".13"/>'+
+      '<g class="prism" stroke-linejoin="round">'+
+      '<path d="M'+at(cx,top)+'L'+at(ridge,foot)+'L'+at(cx-half,base)+'Z" fill="url(#glass-a)"/>'+
+      '<path d="M'+at(cx,top)+'L'+at(cx+half,base-half*.06)+'L'+at(ridge,foot)+'Z" fill="url(#glass-b)"/>'+
+      '<path d="M'+at(cx,top)+'L'+at(cx+half,base-half*.06)+'L'+at(ridge,foot)+'L'+at(cx-half,base)+'Z" fill="url(#glass-warm)" stroke="#8db3dd" stroke-width="1"/>'+
+      '<path d="M'+at(cx,top)+'L'+at(ridge,foot)+'" fill="none" stroke="#ffffff" stroke-width="1.8"/>'+
+      '<path d="M'+at(cx,top)+'L'+at(ridge,foot)+'" fill="none" stroke="#9dbfe3" stroke-width=".6"/>'+
+      '</g><g class="motes"></g>';
+    const small=rect.width<500,each=small?3:5;
+    const group=fabric.querySelector('.motes');
+    group.innerHTML=Array(5*each).fill(mote('#ef900a')).join('');
+    motes=[...group.children].map((el,n)=>({el,pair:n%5,offset:(n*.618)%1,pace:8.5+(n*2.3)%4.5,back:n%2===1}));
+  }
+  // Travel straight to the glass, bend at each face, then on to the paired word.
+  function track(pair,u){
+    const {left,right,cx,cy,top,half,tall}=prism;
+    const enter=cy+(pair-2)*tall*.052,reach=half*(enter-top)/tall;
+    const stops=[[left,seeds[pair].y],[cx-reach,enter-tall*.03],[cx+reach,enter+tall*.03],[right,seeds[pair+6].y]];
+    const spans=[0,1,2].map(k=>Math.hypot(stops[k+1][0]-stops[k][0],stops[k+1][1]-stops[k][1]));
+    let d=clamp(u)*(spans[0]+spans[1]+spans[2]),k=0;
+    while(k<2&&d>spans[k])d-=spans[k++];
+    const f=spans[k]?d/spans[k]:0;
+    return [mix(stops[k][0],stops[k+1][0],f),mix(stops[k][1],stops[k+1][1],f)];
+  }
+  const warm=[239,144,10],light=[255,205,96],cool=[23,148,140];
+  const tint=(x)=>{
+    const f=smooth((x-prism.cx)/(prism.half*1.1)+.5);
+    const [from,to,part]=f<.5?[warm,light,f*2]:[light,cool,f*2-1];
+    return 'rgb('+from.map((v,k)=>Math.round(mix(v,to[k],part))).join()+')';
+  };
+  let clock=0;
+  function wander(i){
+    if(i===5)return [prism.cx+Math.sin(clock*.8)*prism.half*.1,prism.cy+Math.cos(clock*.62)*prism.half*.07];
+    const pair=i<5?i:i-6;
+    // Rest at a word, cross to its partner, rest, and return.
+    const phase=(clock/11+pair*.17+(i<5?0:.04))%1;
+    const swing=phase<.5?phase*2:2-phase*2;
+    const u=smooth(swing*1.3-.15);
+    return track(pair,i<5?u:1-u);
   }
   terms.forEach((term,i)=>{
     const pair=i<5?i:i-6;
@@ -382,7 +408,6 @@ viewer.addEventListener("click", e => {
     function highlight(active){
       terms[pair].classList.toggle('paired',active);
       terms[pair+6].classList.toggle('paired',active);
-      fabric.querySelector('[data-pair="'+pair+'"]')?.classList.toggle('paired',active);
     }
     term.addEventListener('pointerenter',()=>highlight(true));
     term.addEventListener('pointerleave',()=>highlight(false));
@@ -419,6 +444,16 @@ viewer.addEventListener("click", e => {
     }else arrival=target;
     caption.classList.toggle('bloom',still || arrival>=.999);
     const leaving=still?0:smooth((Math.min(h*.32,280)-r.top)/Math.min(162,h*.24));
+    // The dots slow down as they leave, so each one departs from where it is.
+    if(!still){
+      clock+=dt/1000*(1-leaving);
+      if(leaving<1&&r.top<h&&r.bottom>0)schedule();
+    }
+    for(const {el,pair,offset,pace,back} of motes){
+      const u=(clock/pace+offset)%1,[x,y]=track(pair,back?1-u:u);
+      el.setAttribute('cx',x);el.setAttribute('cy',y);el.setAttribute('fill',tint(x));
+      el.setAttribute('opacity',.62*Math.min(1,Math.sin(Math.PI*u)*2.2)*(1-leaving));
+    }
     layer.style.display=(r.top>h||still&&r.bottom<0&&t.top>h)?'none':'';
     if(layer.style.display==='none')return;
     const documentGap=parseFloat(getComputedStyle(map.closest('#interests')).paddingBottom)||40;
@@ -426,9 +461,9 @@ viewer.addEventListener("click", e => {
     const travel=clamp((h*.32-r.bottom)/Math.max(1,t.top-r.bottom-h*.53));
     const length=Math.min(224,h*.28);
     const mid=h*(.38+.24*travel);
-    const path=[];
     for(const [i,{node,halo,dot,leaf}] of nodes.entries()){
       const s=seeds[i];
+      const [sx,sy]=still?[s.x,s.y]:wander(i);
       const order=i<5?2*i:i===5?10:2*(i-6)+1;
       const phase=order/10;
       const gather=smooth((leaving-phase*.16)/.84);
@@ -436,22 +471,22 @@ viewer.addEventListener("click", e => {
       const [tx,ty,angle]=foliage[order];
       // Collapse along the same afterglow, then travel below the terms to the empty gutter.
       const railX=margin,railY=mid+length*(phase-.5);
-      path[order]=(order===0?'M':'L')+railX+' '+railY;
       const center=seeds[5];
       const fold=smooth(gather/.36);
       const lower=smooth((gather-.30)/.26);
       const across=smooth((gather-.52)/.32);
       const drop=smooth((gather-.82)/.18);
-      const x0=mix(mix(r.left+s.x,r.left+center.x,fold),railX,across);
+      const x0=mix(mix(r.left+sx,r.left+center.x,fold),railX,across);
       const junction=r.top+center.y;
       const baseline=r.bottom+Math.min(16,(documentGap*.42));
-      const y0=mix(mix(mix(r.top+s.y,junction,fold),baseline,lower),railY,drop);
+      const y0=mix(mix(mix(r.top+sy,junction,fold),baseline,lower),railY,drop);
       const sway=Math.sin(Math.PI*reach);
       const x=mix(x0,treeX+scale*tx,reach)+sway*(tx<130?-5:12);
       const y=mix(y0,treeTop+scale*ty,reach)-sway*(26+phase*35);
       const grow=smooth((reach-.6)/.4);
       const radius=mix(s.radius+(i===5?1.75:0),small?3.25:4.25,gather);
       node.setAttribute('transform','translate('+x+' '+y+')');
+      node.style.color=gather>0?'color-mix(in srgb,'+tint(sx)+','+colors[i]+' '+Math.round(gather*100)+'%)':tint(sx);
       halo.setAttribute('r',radius*1.82);
       halo.style.opacity=.17*(1-grow)*(1-.38*gather);
       dot.setAttribute('r',radius*(1-grow));
@@ -459,8 +494,6 @@ viewer.addEventListener("click", e => {
       const size=grow*scale*(2.3+(order%3)*.21);
       leaf.setAttribute('transform','rotate('+(angle+(1-grow)*12)+') scale('+size+' '+(side*size)+')');
     }
-    thread.setAttribute('d',path.join(' '));
-    thread.style.opacity=smooth((leaving-.8)/.2)*.72*(1-smooth(arrival*4));
   }
   function schedule(){if(!request)request=requestAnimationFrame(draw)}
   function refresh(){dirty=true;schedule()}
