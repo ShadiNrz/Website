@@ -1,4 +1,4 @@
-@import url("demos.css?v=3");
+@import url("demos.css?v=4");
 :root{--ink:#10264a;--text:#30415b;--blue:#2456bd;--line:#dce6f2;--quiet:#56708c;--gold:#ffcb32;--max:1140px}
 *{box-sizing:border-box}
 html{scroll-padding-top:90px;scroll-behavior:smooth}
@@ -428,26 +428,42 @@ h1{font-size:clamp(34px,3.28vw,46px)}
 .virtue.shown{opacity:1;translate:0 -50%}
 .virtue.left.shown{translate:-100% -50%}
 @media print{.leaf-flight{display:none}}
-/* The blue room keeps its own place beside the introduction */
-.blue-room{opacity:1;height:clamp(236px,25vw,345px);filter:saturate(.96) brightness(.86) drop-shadow(-2px 7px 5px #0a365630) drop-shadow(0 17px 18px #00254326)}
+/* The blue room keeps its own column, with its meaning right below it */
+.blue-room{opacity:1;height:var(--room-h);filter:saturate(.96) brightness(.86) drop-shadow(-2px 7px 5px #0a365630) drop-shadow(0 17px 18px #00254326)}
+.hero{--room-h:clamp(215px,22.5vw,310px)}
 .door-scene:not(.opening) .blue-room{mask-image:none}
-.art-credit{position:static;translate:none;grid-column:1/-1;margin:30px 0 0;max-width:none;white-space:normal;color:#5d738c;font-size:13px;line-height:1.55;font-weight:450;letter-spacing:-.003em}
-.art-credit strong{color:#1c5f94;font-weight:660;margin-right:.45em}
-.introduction{padding-bottom:26px}
-@media(min-width:801px){.hero .hero-copy{padding-left:clamp(134px,13.4vw,190px)}}
-@media(max-width:800px){
-  .blue-room{height:clamp(150px,41vw,210px)}
-  .art-credit{order:-1;margin:0;text-align:center;text-wrap:balance}
-  .introduction{padding-bottom:22px}
+.door-mural:has(.opening),.door-scene.opening{overflow:visible}
+.introduction{padding-block:clamp(34px,3.6vw,54px) 34px}
+.room-slot{height:var(--room-h)}
+.art-credit{position:static;translate:none;margin:20px 0 0;max-width:none;white-space:normal;text-align:center;color:#33506d;font-size:14px;line-height:1.48;font-weight:480;letter-spacing:-.008em;text-wrap:balance}
+.art-credit strong{display:block;color:#0f5c9a;font-size:17px;line-height:1.25;font-weight:680;letter-spacing:-.025em;margin-bottom:5px}
+.art-credit span{display:block;margin-top:6px;color:#6f8299;font-size:12px}
+@media(min-width:801px){
+  .introduction{grid-template-columns:clamp(178px,18.5vw,226px) minmax(0,1fr) 30%;column-gap:clamp(30px,4vw,58px)}
+  .hero .hero-copy{padding-left:0}
+  .headshot{width:88%;justify-self:end}
 }
-/* Four small leaves wait among the plants in the portrait */
-.photo-leaves{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:1}
-.photo-leaves .plume{fill:#3f9a55;stroke:#f1d58a;stroke-width:1.1}
-.photo-leaves .vein{stroke:#f6e2a8;opacity:.9}
-.photo-leaves text{fill:#fff;font:650 11.5px "DM Sans",sans-serif;paint-order:stroke;stroke:#12301ed0;stroke-width:3.5px;stroke-linejoin:round;opacity:0;transition:opacity .3s}
-.headshot:hover .photo-leaves text{opacity:1}
+@media(max-width:800px){
+  .hero{--room-h:clamp(158px,43vw,230px)}
+  .introduction{display:grid;grid-template-columns:43% 1fr;gap:26px 5%;align-items:center;padding-block:26px 28px}
+  .hero-copy{grid-column:1/-1}
+  .headshot{grid-column:2;grid-row:1;width:min(100%,230px);justify-self:center}
+  .art-credit{margin-top:14px;font-size:12.5px}.art-credit strong{font-size:15px}
+}
+/* While the room opens, the rest of the page waits */
+#main>section:not(.hero),main>section:not(.hero){transition:opacity .7s ease}
+html:has(.door-scene.opening) main>section:not(.hero),html.arriving main>section:not(.hero){opacity:0}
+/* Four small leaves rest just outside the portrait, each with its word */
+.photo-leaves{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:2}
+.photo-leaves .plume,.leaf-flight .plume{fill:#3b8a50;stroke:#c9ac62;stroke-width:1}
+.photo-leaves text,.leaf-flight text{fill:#0b5f44;font:640 12.5px "DM Sans",sans-serif;letter-spacing:-.01em;text-anchor:middle;paint-order:stroke;stroke:#fffffff0;stroke-width:4px;stroke-linejoin:round}
 .photo-leaves .gone{visibility:hidden}
+@media(max-width:800px){.photo-leaves text{display:none}}
 @media(prefers-reduced-motion:no-preference){
   .photo-leaves .sway{animation:leaf-sway 2.8s ease-in-out infinite alternate}
+  .clip .draw .ink{stroke-dasharray:1}
 }
 @keyframes leaf-sway{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+.hero .socials{gap:10px clamp(12px,1.35vw,22px)}
+@media(min-width:801px) and (max-width:1340px){.hero .socials a{font-size:14px;gap:6px}.hero .socials svg{width:18px;height:18px}}
+@media(max-width:800px){.hero{overflow-x:clip}.headshot{width:min(94%,220px)}}

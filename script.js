@@ -86,10 +86,10 @@ filters.forEach((button) => {
   });
 });
 
-document.querySelector("#year").textContent = String(new Date().getFullYear());
+
 
 // Restart each short demo when it enters the viewport.
-const previews = document.querySelectorAll("#care-preview, .clip");
+const previews = document.querySelectorAll("#care-preview, #spark-preview, .clip");
 if ("IntersectionObserver" in window) {
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -109,23 +109,34 @@ if ("IntersectionObserver" in window) {
     pop: { opacity: 0, transform: "scale(.55)" },
     up: { opacity: 0, transform: "translateY(24px)" },
     fade: { opacity: 0, transform: "none" },
-    shrink: { opacity: 0, transform: "scale(.96)" },
+    zoom: { opacity: 0, transform: "scale(.8)" },
+    shrinkless: { opacity: 0, transform: "none" },
   };
   for (const clip of document.querySelectorAll(".clip")) {
     const total = Number(clip.dataset.seconds), at = seconds => Math.min(1, seconds / total);
     const parts = [...clip.querySelectorAll("[data-show]")].map(el => {
       const [start, end] = el.dataset.show.split(" ").map(Number), kind = el.dataset.from;
       const hidden = entrances[kind], shown = { opacity: 1, transform: "none" };
-      const away = { opacity: 0, transform: kind === "shrink" ? "scale(.12)" : "none" };
+      const away = { opacity: 0, transform: "none" };
       return el.animate([
         hidden,
         { ...hidden, offset: at(start), easing: "cubic-bezier(.2,1.3,.4,1)" },
         { ...shown, offset: at(start + 0.5) },
-        { ...shown, offset: at(end - (kind === "shrink" ? 0.8 : 0.3)), easing: "ease-in" },
+        { ...shown, offset: at(end - 0.3), easing: "ease-in" },
         { ...away, offset: at(end) },
         away,
       ], { duration: total * 1000, iterations: Infinity });
     });
+    // Outlines draw themselves as their part begins.
+    for (const group of clip.querySelectorAll(".draw")) {
+      const start = parseFloat(group.style.getPropertyValue("--at"));
+      for (const path of group.querySelectorAll(".ink")) parts.push(path.animate([
+        { strokeDashoffset: 1 },
+        { strokeDashoffset: 1, offset: at(start), easing: "ease-in-out" },
+        { strokeDashoffset: 0, offset: at(start + 1.3) },
+        { strokeDashoffset: 0 },
+      ], { duration: total * 1000, iterations: Infinity }));
+    }
     parts.forEach(part => part.pause());
     new IntersectionObserver(([entry]) => {
       parts.forEach(part => entry.isIntersecting ? part.play() : part.pause());
@@ -237,14 +248,9 @@ viewer.addEventListener("click", e => {
   let finish=()=>{};
   function alignArt(){
     if(stage.classList.contains('opening'))return;
-    const rect=hero.getBoundingClientRect(), portrait=photo.getBoundingClientRect();
-    const intro=copy.getBoundingClientRect();
-    const narrow=innerWidth<=800;
-    // Beside the introduction on wide screens, beside the portrait on narrow ones.
-    const half=room.getBoundingClientRect().height*250/470/2;
-    const horizontal=narrow?Math.max(half+12,(portrait.left+rect.left)/2):
-      intro.left-Math.min(60,Math.max(0,intro.left-rect.left-20))+half;
-    const vertical=narrow?portrait.top+portrait.height/2:intro.top+intro.height/2;
+    const rect=hero.getBoundingClientRect();
+    const slot=hero.querySelector('.room-slot').getBoundingClientRect();
+    const horizontal=slot.left+slot.width/2,vertical=slot.top+slot.height/2;
     mural.style.setProperty('--room-x',horizontal-rect.left+'px');
     mural.style.setProperty('--room-y',vertical-rect.top+'px');
   }
@@ -263,52 +269,46 @@ viewer.addEventListener("click", e => {
     const narrow=innerWidth<=800;
     const x=portrait.left+portrait.width/2-frame.left-frame.width/2;
     const y=portrait.top+portrait.height/2-frame.top-frame.height/2;
-    const base=narrow?y:0;
-    const side=narrow?Math.min(frame.width*.25,155):frame.width*.265;
     const copyOffset=getComputedStyle(copy).translate;
-    const photoOffset=getComputedStyle(photo).translate;
-    const photoEnd=photoOffset==='none'?'0 0':photoOffset;
-    const textEnd=copyOffset==='none'?'0 0':copyOffset;
     const shift=(dx,dy,s=1)=>'translate3d('+dx+'px,'+dy+'px,0) scale('+s+')';
     const timeline=[];
     function run(el,frames){
-      timeline.push(el.animate(frames,{duration:2550,fill:'both'}));
+      timeline.push(el.animate(frames,{duration:3500,fill:'both'}));
     }
     const ease='cubic-bezier(.42,0,.25,1)';
     // The artwork settles at the same coordinates that it occupies at rest.
     const art=room.getBoundingClientRect();
     const dx=frame.left+frame.width/2-art.left-art.width/2;
     const dy=frame.top+frame.height/2-art.top-art.height/2;
-    const size=narrow?Math.min(innerWidth*.54,260)/art.height:.91;
+    // It opens large in the middle of the window, then moves to its place on the left.
+    const top=document.querySelector('.site-header').getBoundingClientRect().bottom;
+    const size=Math.min((innerHeight-top)*.84,innerWidth*(narrow?1.3:.62))/art.height;
+    const base=(top+innerHeight)/2-frame.top-frame.height/2;
     const start=shift(dx,dy+base,size);
     const settled=shift(0,0,1);
-    const restingOpacity=getComputedStyle(room).opacity;
     run(room,[
       {opacity:0,transform:shift(dx,dy+base,size*.94),easing:'ease-out'},
-      {offset:.14,opacity:1,transform:start},
-      {offset:.29,opacity:1,transform:start,easing:ease},
-      {offset:narrow ? .60 : .64,opacity:1,transform:narrow?shift(dx-side,dy+base,size*.89):shift(0,0,.88),easing:'ease-in-out'},
-      ...(narrow?[{offset:.7,opacity:1,transform:shift(dx-side,dy+base,size*.89),easing:ease}]:[]),
-      {offset:.81,opacity:1,transform:narrow?shift(0,0,.95):shift(0,0,.97),easing:'ease-out'},
-      {offset:.96,opacity:restingOpacity,transform:settled},
-      {opacity:restingOpacity,transform:settled}]);
-    run(credit,[{opacity:0},{offset:.86,opacity:0},{opacity:1}]);
+      {offset:.13,opacity:1,transform:start},
+      {offset:.36,opacity:1,transform:start,easing:ease},
+      {offset:.72,opacity:1,transform:settled},
+      {opacity:1,transform:settled}]);
+    run(credit,[{opacity:0},{offset:.78,opacity:0},{opacity:1}]);
     run(stage.querySelector('.room-glow'),[{opacity:1},{offset:.32,opacity:1},{offset:.52,opacity:0},{offset:.74,opacity:0},{opacity:1}]);
     const origin=art.width*size*.372, rise=base-art.height*size*.069;
     run(spark,[
-      {opacity:0,transform:shift(origin,rise,.08)},
-      {offset:.27,opacity:0,transform:shift(origin,rise,.08),easing:'ease-out'},
-      {offset:.4,opacity:1,transform:shift(origin+8,rise,.36),easing:ease},
-      {offset:.65,opacity:1,transform:shift(narrow?side:x,base,1.13),easing:'ease-out'},
-      {offset:.94,opacity:0,transform:shift(x,y,1.45)},
+      {opacity:0,transform:shift(origin,rise,.12)},
+      {offset:.24,opacity:0,transform:shift(origin,rise,.12),easing:'ease-out'},
+      {offset:.4,opacity:1,transform:shift(origin+10,rise,.6),easing:ease},
+      {offset:.68,opacity:1,transform:shift(x,y,narrow?.8:1.05),easing:'ease-out'},
+      {offset:.92,opacity:0,transform:shift(x,y,1.45)},
       {opacity:0,transform:shift(x,y,1.45)}]);
     run(photo,[
-      {opacity:0,translate:narrow?side+'px 0':photoEnd,clipPath:'circle(0% at 36% 50%)'},
-      {offset:.55,opacity:0,translate:narrow?side+'px 0':photoEnd,clipPath:'circle(0% at 36% 50%)',easing:ease},
-      {offset:.72,opacity:.84,translate:narrow?side*.84+'px 0':photoEnd,clipPath:'circle(53% at 50% 50%)',easing:'ease-in-out'},
-      {offset:narrow ? .97:.87,opacity:1,translate:photoEnd,clipPath:'circle(86% at 50% 50%)'},
-      {opacity:1,translate:photoEnd,clipPath:'circle(100% at 50% 50%)'}]);
-    run(copy,[{opacity:0,translate:copyOffset==='none'?'0 9px':textEnd},{offset:narrow ? .06:.78,opacity:0,translate:copyOffset==='none'?'0 9px':textEnd,easing:'ease-out'},{offset:narrow ? .52:1,opacity:1,translate:textEnd},{opacity:1,translate:textEnd}]);
+      {opacity:0,clipPath:'circle(0% at 50% 50%)'},
+      {offset:.6,opacity:0,clipPath:'circle(0% at 50% 50%)',easing:ease},
+      {offset:.76,opacity:.9,clipPath:'circle(56% at 50% 50%)',easing:'ease-in-out'},
+      {offset:.88,opacity:1,clipPath:'circle(100% at 50% 50%)'},
+      {opacity:1,clipPath:'circle(130% at 50% 50%)'}]);
+    run(copy,[{opacity:0,translate:'0 9px'},{offset:.76,opacity:0,translate:'0 9px',easing:'ease-out'},{opacity:1,translate:copyOffset==='none'?'0 0':copyOffset}]);
     const cancel=new AbortController();
     finish=()=>{
       cancel.abort();
@@ -446,11 +446,15 @@ viewer.addEventListener("click", e => {
   });
   const last=flying.length-1;
   // Where each leaf waits in the portrait, as a share of its size, with its angle.
-  const portrait=document.querySelector('.headshot'),perch=[[.24,.2,-72],[.13,.42,-128],[.8,.59,-48],[.13,.62,-152]];
+  const portrait=document.querySelector('.headshot'),perch=[[.09,.06,-128],[-.09,.39,-160],[-.03,.72,158],[.22,1.02,128]];
   const art=document.createElementNS(sky.namespaceURI,'svg');
   art.setAttribute('viewBox','0 0 342 342');art.setAttribute('aria-hidden','true');art.classList.add('photo-leaves');
-  art.innerHTML=perch.map(([x,y,angle],k)=>'<g transform="translate('+x*342+' '+y*342+')"><g transform="rotate('+angle+') scale(1.35)"><g class="sway" style="animation-delay:-'+k*.9+'s">'+drawing+'</g></g><text x="'+[-34,-32,-42,-30][k]+'" y="19">'+flying[k].word.textContent+'</text></g>').join('');
+  art.innerHTML=perch.map(([x,y,angle],k)=>'<g transform="translate('+x*342+' '+y*342+')"><g transform="rotate('+angle+')"><g class="sway" style="animation-delay:-'+k*.9+'s">'+drawing+'</g></g><text x="-14" y="'+(k<2?16:30)+'">'+flying[k].word.textContent+'</text></g>').join('');
   portrait.append(art);
+  for(const item of flying){
+    item.tag=document.createElementNS(sky.namespaceURI,'text');
+    item.tag.textContent=item.word.textContent;sky.append(item.tag);
+  }
   const perched=[...art.children];
   const clamp=x=>Math.max(0,Math.min(1,x));
   const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
@@ -485,27 +489,33 @@ viewer.addEventListener("click", e => {
     const treeX=t.left+t.width/2-130*scale,treeY=t.top+(t.height-780*scale)/2;
     const page=scrollY/Math.max(1,document.documentElement.scrollHeight-h);
     const gutter=Math.max(small?7:13,Math.min(44,(innerWidth-Math.min(1140,innerWidth*.9))*.25));
-    const p=portrait.getBoundingClientRect(),unit=p.width/342*1.35;
+    const p=portrait.getBoundingClientRect(),unit=p.width/342;
+    // Words travel beside the leaves wherever the margin has room for them.
+    const side=document.querySelector('#research .shell')?.getBoundingClientRect().left||0,roomy=side>=74;
     let moving=false;
-    for(const {node,f:[x,y,angle],i,order,word,home} of flying){
+    for(const {node,tag,f:[x,y,angle],i,order,word,home} of flying){
       const enter=smooth((scrollY-24-order*70)/430),fly=smooth((played-order*GAP)/FLIGHT);
       const landed=fly>=1;
       home.classList.toggle('waiting',!landed);
       word.classList.toggle('shown',landed&&played<END);
-      node.style.display=landed||enter<=0?'none':'';
+      node.style.display=tag.style.display=landed||enter<=0?'none':'';
       perched[order].classList.toggle('gone',enter>0);
       if(landed||enter<=0)continue;
       moving=true;
       const flutter=Math.sin(clock*1.15+order*1.7),drift=Math.sin(scrollY*.006+order*1.3);
-      const railX=innerWidth-gutter-8+flutter*(small?1.5:5)+drift*(small?1.5:5);
-      const railY=h*mix(.36,.6,page)+(order-last/2)*Math.min(46,h*.062)+Math.cos(clock*.9+order)*4;
+      const railX=(roomy?side*.5:gutter)+flutter*(small?1.5:3)+drift*(small?1.5:3);
+      const railY=h*mix(.36,.6,page)+(order-last/2)*(roomy?Math.min(74,h*.1):Math.min(46,h*.062))+Math.cos(clock*.9+order)*4;
       const [sx,sy,rest]=perch[order];
       const x0=mix(p.left+sx*p.width,railX,enter),y0=mix(p.top+sy*p.height,railY,enter)-Math.sin(Math.PI*enter)*26;
       const arc=Math.sin(Math.PI*fly),lift=Math.min(150,h*.17);
       const px=mix(x0,treeX+x*scale,fly)+arc*(x<130?-12:46),py=mix(y0,treeY+y*scale,fly)-arc*(lift+order*8);
       const size=mix(mix(unit,small?.72:1.05,enter),sizeOf(i)*scale,fly);
-      const spin=mix(mix(rest,118+flutter*20+drift*24,enter)+Math.sin(Math.PI*enter)*80,angle,fly)+arc*70*(order%2?1:-1);
+      const spin=mix(mix(rest,118+flutter*20+drift*24,enter)+Math.sin(Math.PI*enter)*60,angle,fly)+arc*70*(order%2?1:-1);
       node.setAttribute('transform','translate('+px+' '+py+') rotate('+spin+') scale('+size+' '+(x<130&&fly>.5?-size:size)+')');
+      const goal=word.getBoundingClientRect(),words=innerWidth>800?1:0;
+      tag.setAttribute('x',mix(px+mix(-14*unit,-2,enter),goal.left+goal.width/2,fly));
+      tag.setAttribute('y',mix(py+mix((order<2?16:30)*unit,30,enter),goal.top+goal.height/2+4,fly));
+      tag.style.opacity=roomy?words:Math.max(words*(1-enter*2.2),fly*2-1,0);
       node.style.opacity=mix(1,small?.8:.94,enter*(1-fly));
     }
     // The leaves that carry no word open quietly once the others arrive.

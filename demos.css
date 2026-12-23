@@ -1,5 +1,77 @@
 #research .campus-photo img { object-fit:cover; object-position:center 45%; }
 
+#spark-preview { container-type:inline-size; }
+.spark-movie {
+  --demo:11s ease-in-out infinite;
+  position:relative;
+  height:clamp(236px,72cqw,310px);
+  overflow:hidden;
+  color:#f7f8fb;
+  background:#101416;
+  border-radius:18px;
+  font-size:clamp(12px,3.55cqw,15px);
+  line-height:1.35;
+}
+.spark-avatar { display:block; position:relative; width:30px; aspect-ratio:1; border-radius:50%; flex:none; overflow:hidden; background:#fff; }
+#spark-preview .spark-avatar img { position:absolute; width:438.9%; height:auto; max-width:none; left:-22.2%; top:-44.5%; }
+.spark-intro, .spark-room { position:absolute; inset:0; }
+.spark-intro {
+  opacity:0; display:grid; justify-items:center; align-content:center; gap:12px;
+  background:radial-gradient(circle at 50% 40%,#244647,#101416 70%);
+  font-size:1.25em;
+}
+.spark-intro .spark-avatar { width:clamp(82px,26cqw,118px); box-shadow:0 0 0 6px #ffffff12,0 0 0 14px #ffffff08; margin-bottom:8px; }
+.spark-room { display:flex; flex-direction:column; }
+.spark-header { display:flex; align-items:center; gap:9px; padding:9px 4%; border-bottom:1px solid #343b3d; }
+.spark-header small { margin-left:auto; color:#b5c6ca; }
+.spark-thread { flex:1; display:grid; align-content:center; gap:9px; padding:6px 4%; position:relative; }
+.spark-question { justify-self:end; max-width:86%; color:#fff; background:#23807a; padding:8px 13px; border-radius:16px 16px 4px 16px; font-weight:520; }
+.spark-reply { width:94%; }
+#spark-preview .spark-reply p { margin:0 0 6px 2px; color:#dfe9ea; font-size:1em; line-height:1.35; }
+.spark-paper { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; background:#253035; border:1px solid #3a4a50; border-radius:4px 14px 14px 14px; }
+.spark-paper svg { flex:none; margin-top:2px; }
+.spark-paper strong { display:block; font-weight:620; line-height:1.32; color:#fff; }
+.spark-paper small { display:block; margin-top:4px; color:#8ee2d5; font-weight:560; font-size:.92em; }
+.spark-wait { position:absolute; top:48%; left:4%; display:flex; gap:4px; padding:10px; border-radius:16px; background:#272f33; opacity:0; }
+.spark-wait i { width:5px; height:5px; border-radius:50%; background:#c8d7da; }
+.spark-compose {
+  display:flex; align-items:center; margin:0 4% 10px; padding:6px 8px 6px 12px; gap:4px;
+  border:1px solid #3a4548; border-radius:24px; color:#9db2b9;
+}
+.spark-compose svg { flex:none; margin-left:auto; }
+.spark-type { position:absolute; white-space:nowrap; opacity:0; color:#fff; }
+@media(prefers-reduced-motion:no-preference) {
+  #spark-preview.in-view .spark-intro { animation:show-bot var(--demo); }
+  #spark-preview.in-view .spark-room { animation:open-chat var(--demo); }
+  #spark-preview.in-view .spark-type { position:absolute; white-space:nowrap; opacity:0; color:#fff; }
+  #spark-preview.in-view .spark-placeholder { animation:clear-input var(--demo); }
+  #spark-preview.in-view .spark-question { justify-self:end; max-width:86%; color:#fff; background:#23807a; padding:8px 13px; border-radius:16px 16px 4px 16px; font-weight:520; }
+  #spark-preview.in-view .spark-wait { animation:bot-working var(--demo); }
+  #spark-preview.in-view .spark-wait i { animation:typing-dot .65s ease infinite alternate; }
+  #spark-preview.in-view .spark-wait i:nth-child(2) { animation-delay:.15s; }
+  #spark-preview.in-view .spark-wait i:nth-child(3) { animation-delay:.3s; }
+  #spark-preview.in-view .spark-reply { animation:show-result var(--demo); }
+}
+@keyframes show-bot {
+  0%,15%,100% { opacity:1; transform:scale(1); }
+  21%,94% { opacity:0; transform:scale(.92); }
+}
+@keyframes open-chat {
+  0%,16%,100% { opacity:0; transform:translateY(12px); }
+  22%,94% { opacity:1; transform:translateY(0); }
+}
+@keyframes write-query {
+  0%,23% { opacity:0; clip-path:inset(0 100% 0 0); }
+  23.1% { opacity:1; clip-path:inset(0 100% 0 0); }
+  42%,46% { opacity:1; clip-path:inset(0 0 0 0); }
+  46.1%,100% { opacity:0; clip-path:inset(0 0 0 0); }
+}
+@keyframes clear-input { 0%,23%,46% { opacity:0; } 47%,100% { opacity:1; } }
+@keyframes send-query { 0%,46% { opacity:0; transform:translateY(20px); } 50%,100% { opacity:1; transform:none; } }
+@keyframes bot-working { 0%,51%,61%,100% { opacity:0; } 53%,59% { opacity:1; } }
+@keyframes typing-dot { to { transform:translateY(-3px); } }
+@keyframes show-result { 0%,61% { opacity:0; transform:translateY(9px); } 66%,100% { opacity:1; transform:none; } }
+
 /* A question, two peers, a care provider, and a circle of care. */
 .care-film { height:clamp(200px,18.5vw,250px); overflow:hidden; border-radius:18px; background:linear-gradient(#fdf6e8,#e4f4f1 72%); box-shadow:inset 0 0 0 1px #dcebe7; }
 .care-film svg { display:block; width:100%; height:100%; font-family:"DM Sans",sans-serif; }
@@ -47,16 +119,11 @@
 @keyframes care-dots { 0%,68% { opacity:0; } 73%,94% { opacity:1; } 99%,100% { opacity:0; } }
 
 /* Short scenes whose parts appear on a shared timeline (data-show, in seconds). */
-.care-film.night { background:linear-gradient(#16232e,#101a23); box-shadow:none; }
-.care-film.sky { background:linear-gradient(#f4f8ff,#dfecfa 75%); box-shadow:inset 0 0 0 1px #d3e2f3; }
-.care-film.sun { background:linear-gradient(#fffaf0,#fdf0cd 75%); box-shadow:inset 0 0 0 1px #f0e2b8; }
+.care-film.night { background:#0e1113; box-shadow:none; }
+.care-film.paper { background:#fdfdf9; box-shadow:inset 0 0 0 1px #d6e0ea; }
 .clip [data-show]:not([data-rest]) { opacity:0; }
 .clip [data-show] { transform-origin:50% 60%; }
 @media(prefers-reduced-motion:no-preference) {
-  .clip.in-view .bob { animation:care-bob 1.9s ease-in-out infinite alternate; }
-  .clip.in-view .blink { transform-origin:50% 50%; animation:care-blink 3.7s infinite; }
-  .clip.in-view .typing { animation:care-typing .6s ease-in-out infinite alternate; }
-  .clip.in-view .glance { animation:care-glance 2.6s ease-in-out infinite alternate; }
+  .clip.in-view .tap { animation:tap-ring .9s ease-out infinite; }
 }
-@keyframes care-typing { to { transform:translateY(-4px); } }
-@keyframes care-glance { 0%,20% { transform:translateX(-7px); } 80%,100% { transform:translateX(7px); } }
+@keyframes tap-ring { from { transform:scale(.5); opacity:.5; } to { transform:scale(1.5); opacity:0; } }
