@@ -454,7 +454,7 @@ viewer.addEventListener("click", e => {
   });
   const last=flying.length-1;
   // Where each leaf waits in the portrait, as a share of its size, with its angle.
-  const portrait=document.querySelector('.headshot'),perch=[[.035,.19,-146],[-.04,.335,-163],[-.068,.49,180],[-.045,.645,163]];
+  const portrait=document.querySelector('.headshot'),perch=[[0.033,0.302,-157],[0.007,0.382,-166.5],[-0.006,0.465,-176],[-0.005,0.549,174.5]];
   const art=document.createElementNS(sky.namespaceURI,'svg');
   art.setAttribute('viewBox','0 0 342 342');art.setAttribute('aria-hidden','true');art.classList.add('photo-leaves');
   art.innerHTML=perch.map(([x,y,angle],k)=>'<g transform="translate('+x*342+' '+y*342+')"><g transform="rotate('+angle+')"><g class="sway" style="animation-delay:-'+k*.9+'s">'+drawing+'</g></g></g>').join('');
