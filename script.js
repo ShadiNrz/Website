@@ -446,10 +446,10 @@ viewer.addEventListener("click", e => {
   });
   const last=flying.length-1;
   // Where each leaf waits in the portrait, as a share of its size, with its angle.
-  const portrait=document.querySelector('.headshot'),perch=[[.09,.06,-128],[-.09,.39,-160],[-.03,.72,158],[.22,1.02,128]];
+  const portrait=document.querySelector('.headshot'),perch=[[.035,.19,-146],[-.04,.335,-163],[-.068,.49,180],[-.045,.645,163]];
   const art=document.createElementNS(sky.namespaceURI,'svg');
   art.setAttribute('viewBox','0 0 342 342');art.setAttribute('aria-hidden','true');art.classList.add('photo-leaves');
-  art.innerHTML=perch.map(([x,y,angle],k)=>'<g transform="translate('+x*342+' '+y*342+')"><g transform="rotate('+angle+')"><g class="sway" style="animation-delay:-'+k*.9+'s">'+drawing+'</g></g><text x="-14" y="'+(k<2?16:30)+'">'+flying[k].word.textContent+'</text></g>').join('');
+  art.innerHTML=perch.map(([x,y,angle],k)=>'<g transform="translate('+x*342+' '+y*342+')"><g transform="rotate('+angle+')"><g class="sway" style="animation-delay:-'+k*.9+'s">'+drawing+'</g></g></g>').join('');
   portrait.append(art);
   for(const item of flying){
     item.tag=document.createElementNS(sky.namespaceURI,'text');
@@ -515,7 +515,7 @@ viewer.addEventListener("click", e => {
       const goal=word.getBoundingClientRect(),words=innerWidth>800?1:0;
       tag.setAttribute('x',mix(px+mix(-14*unit,-2,enter),goal.left+goal.width/2,fly));
       tag.setAttribute('y',mix(py+mix((order<2?16:30)*unit,30,enter),goal.top+goal.height/2+4,fly));
-      tag.style.opacity=roomy?words:Math.max(words*(1-enter*2.2),fly*2-1,0);
+      tag.style.opacity=roomy?words*smooth((enter-.35)/.5):Math.max(0,fly*2-1);
       node.style.opacity=mix(1,small?.8:.94,enter*(1-fly));
     }
     // The leaves that carry no word open quietly once the others arrive.
