@@ -244,13 +244,15 @@ viewer.addEventListener("click", e => {
   const mural=hero.querySelector('.door-mural');
   const stage=mural.querySelector('.door-scene');
   const room=stage.querySelector('.blue-room'), spark=stage.querySelector('.moving-light');
-  const credit=hero.querySelector('.art-credit');
+  const credit=mural.querySelector('.art-credit');
   let finish=()=>{};
   function alignArt(){
-    if(stage.classList.contains('opening'))return;
-    const rect=hero.getBoundingClientRect();
-    const slot=hero.querySelector('.room-slot').getBoundingClientRect();
-    const horizontal=slot.left+slot.width/2,vertical=slot.top+slot.height/2;
+    const rect=hero.getBoundingClientRect(), portrait=photo.getBoundingClientRect();
+    const intro=copy.getBoundingClientRect();
+    const narrow=innerWidth<=800;
+    const horizontal=narrow?Math.max(49,intro.left+intro.width*.085):
+      copy.querySelector('h1').getBoundingClientRect().left-18-room.getBoundingClientRect().height*125/470;
+    const vertical=narrow?intro.top+intro.height*.46:rect.top+rect.height/2;
     mural.style.setProperty('--room-x',horizontal-rect.left+'px');
     mural.style.setProperty('--room-y',vertical-rect.top+'px');
   }
@@ -269,46 +271,52 @@ viewer.addEventListener("click", e => {
     const narrow=innerWidth<=800;
     const x=portrait.left+portrait.width/2-frame.left-frame.width/2;
     const y=portrait.top+portrait.height/2-frame.top-frame.height/2;
+    const base=narrow?y:0;
+    const side=narrow?Math.min(frame.width*.25,155):frame.width*.265;
     const copyOffset=getComputedStyle(copy).translate;
+    const photoOffset=getComputedStyle(photo).translate;
+    const photoEnd=photoOffset==='none'?'0 0':photoOffset;
+    const textEnd=copyOffset==='none'?'0 0':copyOffset;
     const shift=(dx,dy,s=1)=>'translate3d('+dx+'px,'+dy+'px,0) scale('+s+')';
     const timeline=[];
     function run(el,frames){
-      timeline.push(el.animate(frames,{duration:3500,fill:'both'}));
+      timeline.push(el.animate(frames,{duration:3000,fill:'both'}));
     }
     const ease='cubic-bezier(.42,0,.25,1)';
     // The artwork settles at the same coordinates that it occupies at rest.
     const art=room.getBoundingClientRect();
     const dx=frame.left+frame.width/2-art.left-art.width/2;
     const dy=frame.top+frame.height/2-art.top-art.height/2;
-    // It opens large in the middle of the window, then moves to its place on the left.
-    const top=document.querySelector('.site-header').getBoundingClientRect().bottom;
-    const size=Math.min((innerHeight-top)*.84,innerWidth*(narrow?1.3:.62))/art.height;
-    const base=(top+innerHeight)/2-frame.top-frame.height/2;
+    const size=(narrow?Math.min(innerWidth*.54,260):Math.min(frame.height*.95,innerHeight*.74))/art.height;
     const start=shift(dx,dy+base,size);
     const settled=shift(0,0,1);
+    const restingOpacity=getComputedStyle(room).opacity;
     run(room,[
       {opacity:0,transform:shift(dx,dy+base,size*.94),easing:'ease-out'},
-      {offset:.13,opacity:1,transform:start},
-      {offset:.36,opacity:1,transform:start,easing:ease},
-      {offset:.72,opacity:1,transform:settled},
-      {opacity:1,transform:settled}]);
-    run(credit,[{opacity:0},{offset:.78,opacity:0},{opacity:1}]);
+      {offset:.14,opacity:1,transform:start},
+      {offset:.29,opacity:1,transform:start,easing:ease},
+      {offset:narrow ? .60 : .64,opacity:1,transform:narrow?shift(dx-side,dy+base,size*.89):shift(0,0,.88),easing:'ease-in-out'},
+      ...(narrow?[{offset:.7,opacity:.095,transform:shift(dx-side,dy+base,size*.89),easing:ease}]:[]),
+      {offset:.81,opacity:narrow ? .1 : .66,transform:narrow?shift(0,0,.95):shift(0,0,.97),easing:'ease-out'},
+      {offset:.96,opacity:restingOpacity,transform:settled},
+      {opacity:restingOpacity,transform:settled}]);
+    run(credit,[{opacity:0},{offset:.86,opacity:0},{opacity:1}]);
     run(stage.querySelector('.room-glow'),[{opacity:1},{offset:.32,opacity:1},{offset:.52,opacity:0},{offset:.74,opacity:0},{opacity:1}]);
     const origin=art.width*size*.372, rise=base-art.height*size*.069;
     run(spark,[
-      {opacity:0,transform:shift(origin,rise,.12)},
-      {offset:.24,opacity:0,transform:shift(origin,rise,.12),easing:'ease-out'},
-      {offset:.4,opacity:1,transform:shift(origin+10,rise,.6),easing:ease},
-      {offset:.68,opacity:1,transform:shift(x,y,narrow?.8:1.05),easing:'ease-out'},
-      {offset:.92,opacity:0,transform:shift(x,y,1.45)},
+      {opacity:0,transform:shift(origin,rise,.08)},
+      {offset:.27,opacity:0,transform:shift(origin,rise,.08),easing:'ease-out'},
+      {offset:.4,opacity:1,transform:shift(origin+8,rise,.36),easing:ease},
+      {offset:.65,opacity:1,transform:shift(narrow?side:x,base,1.13),easing:'ease-out'},
+      {offset:.94,opacity:0,transform:shift(x,y,1.45)},
       {opacity:0,transform:shift(x,y,1.45)}]);
     run(photo,[
-      {opacity:0,clipPath:'circle(0% at 50% 50%)'},
-      {offset:.6,opacity:0,clipPath:'circle(0% at 50% 50%)',easing:ease},
-      {offset:.76,opacity:.9,clipPath:'circle(56% at 50% 50%)',easing:'ease-in-out'},
-      {offset:.88,opacity:1,clipPath:'circle(100% at 50% 50%)'},
-      {opacity:1,clipPath:'circle(130% at 50% 50%)'}]);
-    run(copy,[{opacity:0,translate:'0 9px'},{offset:.76,opacity:0,translate:'0 9px',easing:'ease-out'},{opacity:1,translate:copyOffset==='none'?'0 0':copyOffset}]);
+      {opacity:0,translate:narrow?side+'px 0':photoEnd,clipPath:'circle(0% at 36% 50%)'},
+      {offset:.55,opacity:0,translate:narrow?side+'px 0':photoEnd,clipPath:'circle(0% at 36% 50%)',easing:ease},
+      {offset:.72,opacity:.84,translate:narrow?side*.84+'px 0':photoEnd,clipPath:'circle(53% at 50% 50%)',easing:'ease-in-out'},
+      {offset:narrow ? .97:.87,opacity:1,translate:photoEnd,clipPath:'circle(86% at 50% 50%)'},
+      {opacity:1,translate:photoEnd,clipPath:'circle(100% at 50% 50%)'}]);
+    run(copy,[{opacity:0,translate:copyOffset==='none'?'0 9px':textEnd},{offset:narrow ? .06:.78,opacity:0,translate:copyOffset==='none'?'0 9px':textEnd,easing:'ease-out'},{offset:narrow ? .52:1,opacity:1,translate:textEnd},{opacity:1,translate:textEnd}]);
     const cancel=new AbortController();
     finish=()=>{
       cancel.abort();

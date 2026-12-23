@@ -428,31 +428,13 @@ h1{font-size:clamp(34px,3.28vw,46px)}
 .virtue.shown{opacity:1;translate:0 -50%}
 .virtue.left.shown{translate:-100% -50%}
 @media print{.leaf-flight{display:none}}
-/* The blue room keeps its own column, with its meaning right below it */
-.blue-room{opacity:1;height:var(--room-h);filter:saturate(.96) brightness(.86) drop-shadow(-2px 7px 5px #0a365630) drop-shadow(0 17px 18px #00254326)}
-.hero{--room-h:clamp(215px,22.5vw,310px)}
-.door-scene:not(.opening) .blue-room{mask-image:none}
-.door-mural:has(.opening),.door-scene.opening{overflow:visible}
-.introduction{padding-block:clamp(34px,3.6vw,54px) 34px}
-.room-slot{height:var(--room-h)}
-.art-credit{position:static;translate:none;margin:20px 0 0;max-width:none;white-space:normal;text-align:center;color:#33506d;font-size:14px;line-height:1.48;font-weight:480;letter-spacing:-.008em;text-wrap:balance}
-.art-credit strong{display:block;color:#0f5c9a;font-size:17px;line-height:1.25;font-weight:680;letter-spacing:-.025em;margin-bottom:5px}
-.art-credit span{display:block;margin-top:6px;color:#6f8299;font-size:12px}
-@media(min-width:801px){
-  .introduction{grid-template-columns:clamp(178px,18.5vw,226px) minmax(0,1fr) 30%;column-gap:clamp(30px,4vw,58px)}
-  .hero .hero-copy{padding-left:0}
-  .headshot{width:88%;justify-self:end}
-}
-@media(max-width:800px){
-  .hero{--room-h:clamp(158px,43vw,230px)}
-  .introduction{display:grid;grid-template-columns:43% 1fr;gap:26px 5%;align-items:center;padding-block:26px 28px}
-  .hero-copy{grid-column:1/-1}
-  .headshot{grid-column:2;grid-row:1;width:min(100%,230px);justify-self:center}
-  .art-credit{margin-top:14px;font-size:12.5px}.art-credit strong{font-size:15px}
-}
-/* While the room opens, the rest of the page waits */
-#main>section:not(.hero),main>section:not(.hero){transition:opacity .7s ease}
-html:has(.door-scene.opening) main>section:not(.hero),html.arriving main>section:not(.hero){opacity:0}
+/* The blue room rests behind the left edge, clear of the introduction */
+.blue-room{opacity:.55;height:min(88%,480px)}
+.door-scene:not(.opening) .blue-room{mask-image:linear-gradient(transparent,#000 9% 91%,transparent),linear-gradient(90deg,#000 76%,#0009 91%,transparent)}
+.art-credit{color:#5f7690;font-size:12px}
+@media(min-width:801px){.art-credit{left:22px;translate:none}}
+@media(min-width:801px){.hero .hero-copy{padding-left:clamp(56px,5.8vw,84px)}}
+@media(max-width:800px){.blue-room{opacity:.27;height:min(54%,390px)}}
 /* Four small leaves rest just outside the portrait, each with its word */
 .photo-leaves{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:2}
 .photo-leaves .plume,.leaf-flight .plume{fill:#3b8a50;stroke:#c9ac62;stroke-width:1}
@@ -466,7 +448,7 @@ html:has(.door-scene.opening) main>section:not(.hero),html.arriving main>section
 @keyframes leaf-sway{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
 .hero .socials{gap:10px clamp(12px,1.35vw,22px)}
 @media(min-width:801px) and (max-width:1340px){.hero .socials a{font-size:14px;gap:6px}.hero .socials svg{width:18px;height:18px}}
-@media(max-width:800px){.hero{overflow-x:clip}.headshot{width:min(94%,220px)}}
+@media(max-width:800px){.hero{overflow-x:clip}}
 
 /* One set of columns and one left edge for every section */
 :root{--gutter:max(7vw,calc((100vw - var(--max))/2));--dot:11px}
@@ -486,16 +468,6 @@ html:has(.door-scene.opening) main>section:not(.hero),html.arriving main>section
 .research-copy h4{font-size:clamp(17px,1.34vw,18.500px);line-height:1.34}
 .fact{white-space:nowrap}
 @media(max-width:650px){.fact{white-space:normal}#interests .eyebrow::before,.section-heading h2::before,#research-heading::before{left:-15px;--dot:9px}}
-/* The room is larger, softer and closer to the edge of the page */
-.hero{--room-h:clamp(262px,29vw,410px);--shift:clamp(0px,calc(var(--gutter) - 24px),112px);--side:clamp(172px,17.2vw,240px)}
-.blue-room{opacity:.72;filter:saturate(.92) drop-shadow(-2px 7px 6px #0a36561f) drop-shadow(0 16px 20px #0025431a)}
-@media(min-width:801px){
-  .introduction{grid-template-columns:calc(var(--side) - var(--shift)) minmax(0,1fr) 30%;column-gap:clamp(28px,3.6vw,52px)}
-  .room-side{margin-left:calc(-1*var(--shift))}
-}
-@media(max-width:800px){.hero{--room-h:clamp(176px,48vw,250px)}}
-.art-credit span{color:#4c6681;font-size:13px}
-.art-credit b{color:#0f5c9a;font-weight:660}
 /* Footer */
 .footer-brand{display:block;margin:0}
 .made{display:inline-flex;align-items:center;gap:7px}
@@ -504,3 +476,9 @@ html:has(.door-scene.opening) main>section:not(.hero),html.arriving main>section
 .hero{overflow-x:clip}
 .paper-preview .paper-links{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 11px}
 .paper-preview .paper-links a{margin:0;white-space:nowrap}
+
+/* Quieter publication list */
+.publication h3{font-size:clamp(15.500px,1.2vw,16.500px);line-height:1.42;font-weight:620;letter-spacing:-.012em}
+.publication-copy .authors{font-size:14px;margin:6px 0 3px}
+.publication-venue span{font-size:15px;font-weight:700}
+.publication-venue small,.venue-detail,.award,.paper-link{font-size:13px}
