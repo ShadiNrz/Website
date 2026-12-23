@@ -209,7 +209,9 @@ viewer.addEventListener("click", e => {
     const intro=copy.getBoundingClientRect();
     const narrow=innerWidth<=800;
     const left=portrait.left+portrait.width/2<rect.left+rect.width*.43;
-    const horizontal=narrow?intro.left+intro.width*.27:rect.left+rect.width/2+(left?1:-1)*Math.min(rect.width*.265,350);
+    const inset=Math.max(54,Math.min(110,rect.width*.062));
+    const horizontal=narrow?Math.max(49,intro.left+intro.width*.085):
+      (left?Math.min(rect.right-inset,intro.right+24):Math.max(rect.left+inset,intro.left-24));
     const vertical=narrow?intro.top+intro.height*.46:rect.top+rect.height/2;
     mural.style.setProperty('--room-x',horizontal-rect.left+'px');
     mural.style.setProperty('--room-y',vertical-rect.top+'px');
@@ -300,23 +302,27 @@ viewer.addEventListener("click", e => {
   const fabric=map.querySelector('svg');
   const terms=[...map.querySelectorAll('li')];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const colors=['#efa016','#ffbd26','#f68522','#f4ad10','#ffa824','#ff941a',
-                '#ffbf29','#f88a18','#e99d11','#ffb91e','#f68122'];
+  const colors=['#ef900a','#ffb000','#eb7610','#ed9700','#f68b00','#ff9900',
+                '#ffa800','#f07b00','#ee9a05','#f6a300','#ec7208'];
   const layer=document.createElementNS(fabric.namespaceURI,'svg');
   layer.setAttribute('aria-hidden','true');
   layer.classList.add('seed-flight');
   document.body.append(layer);
   document.documentElement.classList.add('has-seeds');
-  layer.innerHTML='<defs><linearGradient id="leaf-green" x1="0" y1=".8" x2=".92" y2=".15">'+
-    '<stop stop-color="#006044"/><stop offset=".51" stop-color="#009d68"/><stop offset="1" stop-color="#70c453"/>'+
-    '</linearGradient></defs><path fill="none" stroke="#f3b449" stroke-width="1" opacity=".5"/>';
+  // Short, tapered sprigs grow from a fixed stem on the embroidered edge.
+  layer.innerHTML='<defs><linearGradient id="leaf-green" x1="0" y1=".3" x2=".93" y2=".8">'+
+    '<stop stop-color="#203d26"/><stop offset=".5" stop-color="#23643c"/><stop offset="1" stop-color="#57813e"/>'+
+    '</linearGradient></defs><path fill="none" stroke="#e8a128" stroke-width="1.15" opacity=".6"/>';
   const thread=layer.lastElementChild;
   const nodes=terms.map((term,i)=>{
     term.style.setProperty('--amber',colors[i]);
     const node=document.createElementNS(fabric.namespaceURI,'g');
     node.style.color=colors[i];
     node.innerHTML='<circle class="halo" r="9"/><circle class="kernel" fill="currentColor" r="5"/>'+
-      '<g><path class="plume" d="M-11 0C-8-7 0-6 13-2C8 3-2 9-11 0Z"/><path class="vein" d="M-10 0Q-1 1 8-1M-4 .3L0-2.6M1 0L5 2"/></g>';
+      '<g><path class="plume" d="M0 0Q6-7 22-3Q14 5 0 0Z"/>'+
+      '<path d="M0 0Q7 3 22-3Q14 5 0 0" fill="#324e23"/>'+
+      '<path class="vein" d="M-2 0Q6 1 20-2.7M5 0l3-2.8M8-.35l3.2-3.2M11-.86l3.6-2.8M14-1.46l2.9-2M6 .2l2 1.6M9-.25l2 1.5M12-.8l2 1.3"/>'+
+      '<path d="M-2 0Q6 1 20-2.7" fill="none" stroke="#eed190" stroke-width=".57"/></g>';
     layer.append(node);
     const [halo,dot,leaf]=node.children;
     return {node,halo,dot,leaf};
@@ -334,38 +340,58 @@ viewer.addEventListener("click", e => {
       const r=el.getBoundingClientRect(),style=getComputedStyle(el);
       const x=i<5?r.right-parseFloat(style.paddingRight)-radius:
         i===5?r.left+r.width/2:r.left+parseFloat(style.paddingLeft)+radius;
-      return {x:x-rect.left,y:(i===5?r.top+radius:r.top+r.height/2)-rect.top,radius};
+      return {x:x-rect.left,y:(i===5?r.bottom-radius:r.top+r.height/2)-rect.top,radius};
     });
-    const center=seeds[5];
-    const lines=[];
-    // Both halves meet tangentially. Each light crosses from one idea to its partner.
-    const steps=rect.width<500?3:7;
-    function arc(point){
-      const dx=center.x-point.x;
-      return [point.x,point.y,point.x+dx*.4,point.y,center.x-dx*.33,center.y,center.x,center.y];
+    const center=seeds[5],left=seeds[0].x,right=seeds[6].x;
+    const lines=[],lights=[];
+    const steps=rect.width<500?5:10;
+    function edge(index,k,t){
+      const point=seeds[index+k],next=seeds[index+Math.min(k+1,4)];
+      return mix(point.y,next.y,t);
     }
-    const interpolated=(start,k,t)=>{
-      const a=seeds[start+k],b=seeds[start+Math.min(k+1,4)];
-      return arc({x:a.x,y:mix(a.y,b.y,t)});
-    };
+    // Fine strands converge at a common tangent. The lights cross it in both directions.
+    const step=(right-left)/2;
     for(let i=0;i<=4*steps;i++){
-      const k=Math.floor(i/steps),t=i%steps/steps;
-      const a=interpolated(0,k,t),b=interpolated(6,k,t);
-      const d='M'+a[0]+' '+a[1]+' C'+a.slice(2).join(' ')+' C'+[b[4],b[5],b[2],b[3],b[0],b[1]].join(' ');
-      const primary=t===0;
-      lines.push('<path d="'+d+'" stroke="url(#threads)" stroke-width="'+(primary?1.3:.86)+'" opacity="'+(primary ? .92 : .52)+'"/>');
-      if(primary)lines.push('<path class="glimmer" pathLength="100" d="'+d+'" stroke="#f58e15" stroke-width="'+(rect.width<500?2.6:3.6)+'" stroke-linecap="round" stroke-dasharray="1 101" style="animation-delay:-'+(k*1.72+.5)+'s"/>');
+      const k=Math.floor(i/steps),u=i%steps/steps;
+      const y1=edge(0,k,u),y2=edge(6,k,u);
+      const track='M'+left+' '+y1+' C'+(left+step*.36)+' '+y1+' '+(center.x-step*.26)+' '+center.y+' '+center.x+' '+center.y+
+        ' S'+(right-step*.36)+' '+y2+' '+right+' '+y2;
+      const major=u===0;
+      lines.push('<path class="strand" data-pair="'+(major?k:'')+'" d="'+track+'" stroke="url(#threads)" stroke-width="'+(major?1.1:.72)+'" opacity="'+(major ? .86 : .52)+'"/>');
+      if(major || (i+2)%steps===0){
+        const index=lights.length, speed=6.5+(index*2.7)%5, reverse=index%2===1;
+        const hue=['#ee901a','#039995','#ffb11c','#d97911','#149b96'][index%5];
+        const r=major?2.45:1.6, style='--duration:'+speed+'s;--delay:-'+(index*1.28+.83)+'s;--way:'+(reverse?'alternate-reverse':'alternate');
+        const light=(width,opacity)=>'<path d="'+track+'" pathLength="100" stroke="currentColor" stroke-width="'+width+'" opacity="'+opacity+'" stroke-dasharray=".01 101" stroke-linecap="round"/>';
+        lights.push('<g class="glimmer" style="'+style+'" color="'+hue+'">'+light(r*5,.12)+light(r*3,.21)+light(r*1.52,1)+'</g>');
+      }
     }
-    fabric.innerHTML='<defs><linearGradient id="threads" gradientUnits="userSpaceOnUse" x1="'+seeds[0].x+'" x2="'+seeds[6].x+'">'+
-      '<stop stop-color="#cfa565"/><stop offset=".5" stop-color="#ff981c"/><stop offset="1" stop-color="#cfa565"/></linearGradient></defs>'+
-      '<g fill="none">'+lines.join('')+'</g>';
+    const guide=[-.32,0,.32].map(f=>{
+      const x=center.x+step*f;
+      return '<path d="M'+x+' '+(center.y-rect.height*.29)+'v'+rect.height*.58+'" stroke="url(#axis)" stroke-width=".8"/>';
+    });
+    fabric.innerHTML='<defs><linearGradient id="threads" gradientUnits="userSpaceOnUse" x1="'+left+'" x2="'+right+'">'+
+      '<stop stop-color="#699ebd"/><stop offset=".4" stop-color="#e69b3e"/><stop offset=".5" stop-color="#ff9a04"/><stop offset=".6" stop-color="#e69b3e"/><stop offset="1" stop-color="#439e97"/></linearGradient>'+
+      '<linearGradient id="axis" x2="0" y2="1"><stop stop-color="#44868a" stop-opacity=".05"/><stop offset=".5" stop-color="#44868a" stop-opacity=".45"/><stop offset="1" stop-color="#44868a" stop-opacity=".05"/></linearGradient></defs>'+
+      '<g fill="none">'+guide.join('')+lines.join('')+lights.join('')+'</g>';
     map.classList.add('in-motion');
   }
+  terms.forEach((term,i)=>{
+    const pair=i<5?i:i-6;
+    if(i===5)return;
+    function highlight(active){
+      terms[pair].classList.toggle('paired',active);
+      terms[pair+6].classList.toggle('paired',active);
+      fabric.querySelector('[data-pair="'+pair+'"]')?.classList.toggle('paired',active);
+    }
+    term.addEventListener('pointerenter',()=>highlight(true));
+    term.addEventListener('pointerleave',()=>highlight(false));
+  });
   // Positions are relative to the contained 260 x 780 artwork, from its crown down.
   const foliage=[
-    [130,10,-85],[103,116,-126],[161,171,-49],[83,227,-142],
-    [184,280,-41],[65,334,-147],[201,382,-34],[49,430,-146],
-    [218,481,-33],[31,534,-143],[232,582,-33]
+    [130,49,-88],[109,147,-111],[148,181,-61],[98,247,-119],
+    [167,297,-57],[81,345,-124],[184,380,-56],[70,447,-126],
+    [195,495,-52],[54,551,-123],[206,585,-45]
   ];
   function draw(time){
     request=0;
@@ -392,12 +418,13 @@ viewer.addEventListener("click", e => {
       schedule();
     }else arrival=target;
     caption.classList.toggle('bloom',still || arrival>=.999);
-    const leaving=still?0:smooth((Math.min(h*.38,330)-r.top)/Math.min(325,h*.42));
+    const leaving=still?0:smooth((Math.min(h*.32,280)-r.top)/Math.min(162,h*.24));
     layer.style.display=(r.top>h||still&&r.bottom<0&&t.top>h)?'none':'';
     if(layer.style.display==='none')return;
+    const documentGap=parseFloat(getComputedStyle(map.closest('#interests')).paddingBottom)||40;
     const margin=Math.min(42,Math.max(8,r.left*.5));
     const travel=clamp((h*.32-r.bottom)/Math.max(1,t.top-r.bottom-h*.53));
-    const length=Math.min(250,h*.31);
+    const length=Math.min(224,h*.28);
     const mid=h*(.38+.24*travel);
     const path=[];
     for(const [i,{node,halo,dot,leaf}] of nodes.entries()){
@@ -407,24 +434,33 @@ viewer.addEventListener("click", e => {
       const gather=smooth((leaving-phase*.16)/.84);
       const reach=still?(t.top<h&&r.bottom<0?1:0):smooth((arrival-phase*.62)/.38);
       const [tx,ty,angle]=foliage[order];
-      const railX=margin+Math.sin(phase*5+travel*8)*Math.min(7,margin*.28);
-      const railY=mid+length*(phase-.5);
+      // Collapse along the same afterglow, then travel below the terms to the empty gutter.
+      const railX=margin,railY=mid+length*(phase-.5);
       path[order]=(order===0?'M':'L')+railX+' '+railY;
-      const x0=mix(r.left+s.x,railX,gather);
-      const y0=mix(r.top+s.y,railY,gather);
+      const center=seeds[5];
+      const fold=smooth(gather/.36);
+      const lower=smooth((gather-.30)/.26);
+      const across=smooth((gather-.52)/.32);
+      const drop=smooth((gather-.82)/.18);
+      const x0=mix(mix(r.left+s.x,r.left+center.x,fold),railX,across);
+      const junction=r.top+center.y;
+      const baseline=r.bottom+Math.min(16,(documentGap*.42));
+      const y0=mix(mix(mix(r.top+s.y,junction,fold),baseline,lower),railY,drop);
       const sway=Math.sin(Math.PI*reach);
       const x=mix(x0,treeX+scale*tx,reach)+sway*(tx<130?-5:12);
       const y=mix(y0,treeTop+scale*ty,reach)-sway*(26+phase*35);
-      const grow=smooth((reach-.38)/.62);
-      const radius=mix(s.radius+(i===5?2:0),small?2.25:3.1,gather);
+      const grow=smooth((reach-.6)/.4);
+      const radius=mix(s.radius+(i===5?1.75:0),small?3.25:4.25,gather);
       node.setAttribute('transform','translate('+x+' '+y+')');
-      halo.setAttribute('r',radius*1.92);
-      halo.style.opacity=.18*(1-grow)*(1-.55*gather);
+      halo.setAttribute('r',radius*1.82);
+      halo.style.opacity=.17*(1-grow)*(1-.38*gather);
       dot.setAttribute('r',radius*(1-grow));
-      leaf.setAttribute('transform','rotate('+angle+') scale('+grow*Math.min(1.2,Math.max(.62,scale*3.7))+')');
+      const side=tx<130?-1:1;
+      const size=grow*scale*(2.3+(order%3)*.21);
+      leaf.setAttribute('transform','rotate('+(angle+(1-grow)*12)+') scale('+size+' '+(side*size)+')');
     }
     thread.setAttribute('d',path.join(' '));
-    thread.style.opacity=smooth((leaving-.8)/.2)*.5*(1-smooth(arrival*4));
+    thread.style.opacity=smooth((leaving-.8)/.2)*.72*(1-smooth(arrival*4));
   }
   function schedule(){if(!request)request=requestAnimationFrame(draw)}
   function refresh(){dirty=true;schedule()}
