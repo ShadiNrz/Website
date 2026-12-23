@@ -1118,7 +1118,7 @@ frame.onload=()=>{
  connect();render();paint();persist();resize();focusInterestIcon();
 };
 if(window.portfolioSource)frame.srcdoc=window.portfolioSource;
-else frame.src='../index.html?v=light-1'+(showDraft?'&draft=1':'');
+else frame.src='../index.html?v=grove-1'+(showDraft?'&draft=1':'');
 
 // Package the current draft with this editor, fonts and media for local use.
 async function offline(button){
@@ -1136,7 +1136,7 @@ async function offline(button){
    });
   };
   let [page,editor,fontCSS,siteCSS,demos,siteJS,editorCSS,editorJS,tree]=await Promise.all([
-   read('../index.html'),read('index.html?v=light-1'),read('../assets/fonts.css'),read('../style.css'),read('../demos.css'),read('../script.js'),read('studio.css?v=light-1'),read('studio.js?v=light-1'),asset('../assets/sarv.webp')
+   read('../index.html'),read('index.html?v=grove-1'),read('../assets/fonts.css'),read('../style.css'),read('../demos.css'),read('../script.js'),read('studio.css?v=grove-1'),read('studio.js?v=grove-1'),asset('../assets/sarv.webp')
   ]);
   const files=[...new Set([...page.matchAll(/(?:href|src|srcset|poster)="(\.\.\/static\/[^"#]+)(?:#still)?"/g)].map(a=>a[1]))];
   const images=await Promise.all(files.map(file=>asset('../'+file)));
@@ -1148,12 +1148,12 @@ async function offline(button){
    .replace('img[src*=privacy]','#privacy img');
   files.forEach((file,i)=>page=page.replaceAll(file,images[i]));
   const seed={key:'.'+Date.now(),design:state};
-  const elementsJS=await read('elements.js?v=light-1');
+  const elementsJS=await read('elements.js?v=grove-1');
   const data='window.portfolioSeed='+JSON.stringify(seed)+';window.portfolioSource='+JSON.stringify(page)+';';
   editor=editor.replace(/<link rel="stylesheet" href="\.\.\/assets\/fonts.css">/,'')
-   .replace('<link rel="stylesheet" href="studio.css?v=light-1">',()=>'<style>'+fontCSS+editorCSS+'</style>')
-   .replace('<script src="elements.js?v=light-1"></script>',()=>script(elementsJS))
-   .replace('<script src="studio.js?v=light-1"></script>',()=>script(data.replaceAll('<','\\u003c'))+script(editorJS.replaceAll('</script>','<\\/script>')));
+   .replace('<link rel="stylesheet" href="studio.css?v=grove-1">',()=>'<style>'+fontCSS+editorCSS+'</style>')
+   .replace('<script src="elements.js?v=grove-1"></script>',()=>script(elementsJS))
+   .replace('<script src="studio.js?v=grove-1"></script>',()=>script(data.replaceAll('<','\\u003c'))+script(editorJS.replaceAll('</script>','<\\/script>')));
   const link=document.createElement('a');
   link.download='Shadi-Portfolio-Studio.html';link.href=URL.createObjectURL(new Blob([editor],{type:'text/html;charset=utf-8'}));
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);

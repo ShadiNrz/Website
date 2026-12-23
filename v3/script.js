@@ -199,15 +199,32 @@ viewer.addEventListener("click", e => {
   const hero=document.querySelector('.hero');
   const photo=hero.querySelector('.headshot');
   const copy=hero.querySelector('.hero-copy');
+  const mural=hero.querySelector('.door-mural');
+  const stage=mural.querySelector('.door-scene');
+  const room=stage.querySelector('.blue-room'), spark=stage.querySelector('.moving-light');
+  const credit=mural.querySelector('.art-credit');
   let finish=()=>{};
+  function alignArt(){
+    const rect=hero.getBoundingClientRect(), portrait=photo.getBoundingClientRect();
+    const intro=copy.getBoundingClientRect();
+    const narrow=innerWidth<=800;
+    const left=portrait.left+portrait.width/2<rect.left+rect.width*.43;
+    const horizontal=narrow?intro.left+intro.width*.27:rect.left+rect.width/2+(left?1:-1)*Math.min(rect.width*.265,350);
+    const vertical=narrow?intro.top+intro.height*.46:rect.top+rect.height/2;
+    mural.style.setProperty('--room-x',horizontal-rect.left+'px');
+    mural.style.setProperty('--room-y',vertical-rect.top+'px');
+  }
+  new ResizeObserver(alignArt).observe(hero);
+  window.addEventListener('portfolio-layout',alignArt);
+  window.addEventListener('resize',alignArt);
+  alignArt();
   function enter(){
     finish();
     root.classList.remove('arriving');
+    alignArt();
     if(reduced.matches || scrollY>50 || (location.hash && !['#about','#top'].includes(location.hash)) ||
        !hero.offsetWidth || !photo.offsetWidth || !copy.offsetWidth || hero.getBoundingClientRect().top>150)return;
-    const stage=document.querySelector('#doorway').content.firstElementChild.cloneNode(true);
-    hero.append(stage);
-    const room=stage.querySelector('.blue-room'), spark=stage.querySelector('.moving-light');
+    stage.classList.add('opening');
     const frame=stage.getBoundingClientRect(), portrait=photo.getBoundingClientRect();
     const narrow=innerWidth<=800;
     const x=portrait.left+portrait.width/2-frame.left-frame.width/2;
@@ -224,15 +241,26 @@ viewer.addEventListener("click", e => {
       timeline.push(el.animate(frames,{duration:2550,fill:'both'}));
     }
     const ease='cubic-bezier(.42,0,.25,1)';
+    // The artwork settles at the same coordinates that it occupies at rest.
+    const art=room.getBoundingClientRect();
+    const dx=frame.left+frame.width/2-art.left-art.width/2;
+    const dy=frame.top+frame.height/2-art.top-art.height/2;
+    const size=narrow?Math.min(innerWidth*.54,260)/art.height:.91;
+    const start=shift(dx,dy+base,size);
+    const settled=shift(0,0,1);
+    const restingOpacity=getComputedStyle(room).opacity;
     run(room,[
-      {opacity:0,transform:shift(0,base,.94),easing:'ease-out'},
-      {offset:.14,opacity:1,transform:shift(0,base)},
-      {offset:.29,opacity:1,transform:shift(0,base),easing:ease},
-      {offset:.65,opacity:1,transform:shift(-side,base,.91),easing:narrow?'ease-out':'ease-in'},
-      {offset:narrow ? .8:.91,opacity:0,transform:shift(-side-(narrow?65:25),base,.91)},
-      {opacity:0,transform:shift(-side-(narrow?65:25),base,.91)}]);
-    run(stage.querySelector('.room-glow'),[{opacity:1},{offset:.32,opacity:1},{offset:.52,opacity:0},{opacity:0}]);
-    const origin=room.clientWidth*.372, rise=base-room.clientHeight*.069;
+      {opacity:0,transform:shift(dx,dy+base,size*.94),easing:'ease-out'},
+      {offset:.14,opacity:1,transform:start},
+      {offset:.29,opacity:1,transform:start,easing:ease},
+      {offset:narrow ? .60 : .64,opacity:1,transform:narrow?shift(dx-side,dy+base,size*.89):shift(0,0,.88),easing:'ease-in-out'},
+      ...(narrow?[{offset:.7,opacity:.095,transform:shift(dx-side,dy+base,size*.89),easing:ease}]:[]),
+      {offset:.81,opacity:narrow ? .1 : .32,transform:narrow?shift(0,0,.95):shift(0,0,.97),easing:'ease-out'},
+      {offset:.96,opacity:restingOpacity,transform:settled},
+      {opacity:restingOpacity,transform:settled}]);
+    run(credit,[{opacity:0},{offset:.86,opacity:0},{opacity:1}]);
+    run(stage.querySelector('.room-glow'),[{opacity:1},{offset:.32,opacity:1},{offset:.52,opacity:0},{offset:.74,opacity:0},{opacity:1}]);
+    const origin=art.width*size*.372, rise=base-art.height*size*.069;
     run(spark,[
       {opacity:0,transform:shift(origin,rise,.08)},
       {offset:.27,opacity:0,transform:shift(origin,rise,.08),easing:'ease-out'},
@@ -251,7 +279,7 @@ viewer.addEventListener("click", e => {
     finish=()=>{
       cancel.abort();
       timeline.forEach(a=>a.cancel());
-      stage.remove();
+      stage.classList.remove('opening');
       finish=()=>{};
     };
     timeline.at(-1).onfinish=finish;
@@ -266,7 +294,8 @@ viewer.addEventListener("click", e => {
 
 // Each term has one seed. The same eleven elements travel to the embroidered cypress.
 (() => {
-  const map=document.querySelector('.thoughts');
+  const map=document.querySelector('.network');
+  const caption=document.querySelector('.sarv-caption');
   const tree=document.querySelector('.cypress');
   const fabric=map.querySelector('svg');
   const terms=[...map.querySelectorAll('li')];
@@ -277,14 +306,17 @@ viewer.addEventListener("click", e => {
   layer.setAttribute('aria-hidden','true');
   layer.classList.add('seed-flight');
   document.body.append(layer);
-  layer.innerHTML='<path fill="none" stroke="#f3b449" stroke-width="1" opacity=".5"/>';
-  const thread=layer.firstElementChild;
+  document.documentElement.classList.add('has-seeds');
+  layer.innerHTML='<defs><linearGradient id="leaf-green" x1="0" y1=".8" x2=".92" y2=".15">'+
+    '<stop stop-color="#006044"/><stop offset=".51" stop-color="#009d68"/><stop offset="1" stop-color="#70c453"/>'+
+    '</linearGradient></defs><path fill="none" stroke="#f3b449" stroke-width="1" opacity=".5"/>';
+  const thread=layer.lastElementChild;
   const nodes=terms.map((term,i)=>{
     term.style.setProperty('--amber',colors[i]);
     const node=document.createElementNS(fabric.namespaceURI,'g');
     node.style.color=colors[i];
     node.innerHTML='<circle class="halo" r="9"/><circle class="kernel" fill="currentColor" r="5"/>'+
-      '<g><path class="plume" d="M-11 0Q-5-10 12 0Q-3 10-11 0Z"/><path class="vein" d="M-10 0Q-2-1 6 0"/></g>';
+      '<g><path class="plume" d="M-11 0C-8-7 0-6 13-2C8 3-2 9-11 0Z"/><path class="vein" d="M-10 0Q-1 1 8-1M-4 .3L0-2.6M1 0L5 2"/></g>';
     layer.append(node);
     const [halo,dot,leaf]=node.children;
     return {node,halo,dot,leaf};
@@ -306,17 +338,23 @@ viewer.addEventListener("click", e => {
     });
     const center=seeds[5];
     const lines=[];
-    // Fan a bundle of filaments out from the central junction to each row.
-    for(const first of [0,6]){
-      const steps=rect.width<500?3:7;
-      for(let i=0;i<=4*steps;i++){
-        const k=Math.floor(i/steps),a=seeds[first+k],b=seeds[first+Math.min(k+1,4)];
-        const y=mix(a.y,b.y,(i%steps)/steps);
-        const dx=center.x-a.x,primary=i%steps===0;
-        const d='M'+a.x+' '+y+' C'+(a.x+dx*.4)+' '+y+' '+(center.x-dx*.33)+' '+center.y+' '+center.x+' '+center.y;
-        lines.push('<path d="'+d+'" stroke="url(#threads)" stroke-width="'+(primary?1.25:.86)+'" opacity="'+(primary ? .92:.52)+'"/>');
-        if(primary)lines.push('<path class="glimmer" pathLength="100" d="'+d+'" stroke="#ffa115" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 99" style="animation-delay:-'+((first+k)*.71)+'s"/>');
-      }
+    // Both halves meet tangentially. Each light crosses from one idea to its partner.
+    const steps=rect.width<500?3:7;
+    function arc(point){
+      const dx=center.x-point.x;
+      return [point.x,point.y,point.x+dx*.4,point.y,center.x-dx*.33,center.y,center.x,center.y];
+    }
+    const interpolated=(start,k,t)=>{
+      const a=seeds[start+k],b=seeds[start+Math.min(k+1,4)];
+      return arc({x:a.x,y:mix(a.y,b.y,t)});
+    };
+    for(let i=0;i<=4*steps;i++){
+      const k=Math.floor(i/steps),t=i%steps/steps;
+      const a=interpolated(0,k,t),b=interpolated(6,k,t);
+      const d='M'+a[0]+' '+a[1]+' C'+a.slice(2).join(' ')+' C'+[b[4],b[5],b[2],b[3],b[0],b[1]].join(' ');
+      const primary=t===0;
+      lines.push('<path d="'+d+'" stroke="url(#threads)" stroke-width="'+(primary?1.3:.86)+'" opacity="'+(primary ? .92 : .52)+'"/>');
+      if(primary)lines.push('<path class="glimmer" pathLength="100" d="'+d+'" stroke="#f58e15" stroke-width="'+(rect.width<500?2.6:3.6)+'" stroke-linecap="round" stroke-dasharray="1 101" style="animation-delay:-'+(k*1.72+.5)+'s"/>');
     }
     fabric.innerHTML='<defs><linearGradient id="threads" gradientUnits="userSpaceOnUse" x1="'+seeds[0].x+'" x2="'+seeds[6].x+'">'+
       '<stop stop-color="#cfa565"/><stop offset=".5" stop-color="#ff981c"/><stop offset="1" stop-color="#cfa565"/></linearGradient></defs>'+
@@ -335,7 +373,7 @@ viewer.addEventListener("click", e => {
     const r=map.getBoundingClientRect(),t=tree.getBoundingClientRect();
     const h=innerHeight,small=innerWidth<=650;
     if(!r.width||!t.width||!seeds.length||r.top>=t.top){
-      layer.style.display='none';map.classList.remove('in-motion');return;
+      layer.style.display='none';map.classList.remove('in-motion');caption.classList.add('bloom');return;
     }
     map.classList.add('in-motion');
     const scale=Math.min(t.width/260,t.height/780);
@@ -344,7 +382,7 @@ viewer.addEventListener("click", e => {
     const bottom=document.documentElement.scrollHeight-scrollY-h;
     const approach=Math.min(h-treeTop,450);
     // Leave enough room for the full transition even on a very tall screen.
-    const target=clamp(approach/Math.max(1,Math.min(350,approach+Math.max(0,bottom)-15)));
+    const target=clamp(approach/Math.max(1,Math.min(240,approach+Math.max(0,bottom)-24)));
     const still=reduced.matches;
     const dt=Math.max(1,Math.min(70,time-previous));
     previous=time;
@@ -353,6 +391,7 @@ viewer.addEventListener("click", e => {
       arrival+=Math.sign(target-arrival)*Math.min(Math.abs(target-arrival),dt/1190);
       schedule();
     }else arrival=target;
+    caption.classList.toggle('bloom',still || arrival>=.999);
     const leaving=still?0:smooth((Math.min(h*.38,330)-r.top)/Math.min(325,h*.42));
     layer.style.display=(r.top>h||still&&r.bottom<0&&t.top>h)?'none':'';
     if(layer.style.display==='none')return;
@@ -382,7 +421,7 @@ viewer.addEventListener("click", e => {
       halo.setAttribute('r',radius*1.92);
       halo.style.opacity=.18*(1-grow)*(1-.55*gather);
       dot.setAttribute('r',radius*(1-grow));
-      leaf.setAttribute('transform','rotate('+angle+') scale('+grow*Math.min(1.25,Math.max(.64,scale*3.5))+')');
+      leaf.setAttribute('transform','rotate('+angle+') scale('+grow*Math.min(1.2,Math.max(.62,scale*3.7))+')');
     }
     thread.setAttribute('d',path.join(' '));
     thread.style.opacity=smooth((leaving-.8)/.2)*.5*(1-smooth(arrival*4));
@@ -390,6 +429,7 @@ viewer.addEventListener("click", e => {
   function schedule(){if(!request)request=requestAnimationFrame(draw)}
   function refresh(){dirty=true;schedule()}
   new ResizeObserver(refresh).observe(map);
+  new ResizeObserver(schedule).observe(tree);
   new ResizeObserver(schedule).observe(document.body);
   document.fonts.ready.then(refresh);
   window.addEventListener('resize',refresh);
