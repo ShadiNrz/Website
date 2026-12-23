@@ -250,7 +250,7 @@ viewer.addEventListener("click", e => {
     const rect=hero.getBoundingClientRect(), portrait=photo.getBoundingClientRect();
     const intro=copy.getBoundingClientRect();
     const narrow=innerWidth<=800;
-    const horizontal=narrow?Math.max(49,intro.left+intro.width*.085):
+    const horizontal=narrow?Math.max(49,Math.min(74,intro.left+intro.width*.085)):
       rect.left+parseFloat(getComputedStyle(hero.querySelector('.art-credit')).left)+parseFloat(getComputedStyle(room).height)*125/470;
     const vertical=narrow?intro.top+intro.height*.46:portrait.top+portrait.height/2;
     mural.style.setProperty('--room-x',horizontal-rect.left+'px');
@@ -489,7 +489,7 @@ viewer.addEventListener("click", e => {
     const t=tree.getBoundingClientRect(),h=innerHeight,small=innerWidth<=650;
     const seen=(Math.min(t.bottom,h)-Math.max(t.top,0))/t.height;
     // Play once the tree is in view. Scrolling well away lifts the leaves off again.
-    if(seen>.4)played=Math.min(END,played+dt);
+    if(seen>.4||t.bottom<h*.6)played=Math.min(END,played+dt);
     else if(t.top>h+40)played=Math.max(0,Math.min(played,LANDED)-dt*3);
     const scale=Math.min(t.width/260,t.height/780);
     const treeX=t.left+t.width/2-130*scale,treeY=t.top+(t.height-780*scale)/2;
