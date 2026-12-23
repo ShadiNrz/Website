@@ -454,10 +454,10 @@ viewer.addEventListener("click", e => {
   });
   const last=flying.length-1;
   // Where each leaf waits in the portrait, as a share of its size, with its angle.
-  const portrait=document.querySelector('.headshot'),perch=[[0.033,0.302,-157],[0.007,0.382,-166.5],[-0.006,0.465,-176],[-0.005,0.549,174.5]];
+  const portrait=document.querySelector('.headshot'),perch=[[0.054,0.273,-129,0.88],[0.017,0.338,178.5,1.22],[0.005,0.444,-142.5,1.02],[-0.012,0.496,153.5,0.74]];
   const art=document.createElementNS(sky.namespaceURI,'svg');
   art.setAttribute('viewBox','0 0 342 342');art.setAttribute('aria-hidden','true');art.classList.add('photo-leaves');
-  art.innerHTML=perch.map(([x,y,angle],k)=>'<g transform="translate('+x*342+' '+y*342+')"><g transform="rotate('+angle+')"><g class="sway" style="animation-delay:-'+k*.9+'s">'+drawing+'</g></g></g>').join('');
+  art.innerHTML=perch.map(([x,y,angle,size],k)=>'<g transform="translate('+x*342+' '+y*342+')"><g transform="rotate('+angle+') scale('+size+')"><g class="sway" style="animation-delay:-'+k*.9+'s">'+drawing+'</g></g></g>').join('');
   portrait.append(art);
   for(const item of flying){
     item.tag=document.createElementNS(sky.namespaceURI,'text');
@@ -513,11 +513,11 @@ viewer.addEventListener("click", e => {
       const flutter=Math.sin(clock*1.15+order*1.7),drift=Math.sin(scrollY*.006+order*1.3);
       const railX=(roomy?side*.5:gutter)+flutter*(small?1.5:3)+drift*(small?1.5:3);
       const railY=h*mix(.36,.6,page)+(order-last/2)*(roomy?Math.min(74,h*.1):Math.min(46,h*.062))+Math.cos(clock*.9+order)*4;
-      const [sx,sy,rest]=perch[order];
+      const [sx,sy,rest,grow]=perch[order];
       const x0=mix(p.left+sx*p.width,railX,enter),y0=mix(p.top+sy*p.height,railY,enter)-Math.sin(Math.PI*enter)*26;
       const arc=Math.sin(Math.PI*fly),lift=Math.min(150,h*.17);
       const px=mix(x0,treeX+x*scale,fly)+arc*(x<130?-12:46),py=mix(y0,treeY+y*scale,fly)-arc*(lift+order*8);
-      const size=mix(mix(unit,small?.72:1.05,enter),sizeOf(i)*scale,fly);
+      const size=mix(mix(unit*grow,small?.72:1.05,enter),sizeOf(i)*scale,fly);
       const spin=mix(mix(rest,118+flutter*20+drift*24,enter)+Math.sin(Math.PI*enter)*60,angle,fly)+arc*70*(order%2?1:-1);
       node.setAttribute('transform','translate('+px+' '+py+') rotate('+spin+') scale('+size+' '+(x<130&&fly>.5?-size:size)+')');
       const goal=word.getBoundingClientRect(),words=innerWidth>800?1:0;
