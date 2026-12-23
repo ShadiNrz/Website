@@ -1,0 +1,26 @@
+/* Manual edits made in Portfolio Studio, applied as plain CSS. */
+html{overflow-x:clip;overflow-anchor:none}
+main>section{position:relative;isolation:isolate}
+main :is(section,article,figure,figcaption,div,h1,h2,h3,h4,p,a,span,summary){min-width:0;overflow-wrap:anywhere}
+.headshot img{aspect-ratio:1;object-fit:cover}
+:is(.socials,.contact-links) svg,main a svg{flex-shrink:0}
+
+.socials a{color:#2456bd}
+.socials a :is(span,small,strong){color:inherit!important}
+#interests .eyebrow{font-size:22px;translate:var(--shift,27px);position:relative;z-index:1}
+.research-intro .eyebrow{font-size:18px}
+#interests .eyebrow svg,.publication-filters,.image-credit,#publications .eyebrow{display:none!important}
+#research-heading{font-size:28px;translate:26px -8px;position:relative;z-index:1}
+#about-heading{flex-shrink:0;width:108.373%;max-width:none;margin-inline:-4.1865%;justify-self:start;translate:var(--shift,15px);position:relative;z-index:1}
+#candle-title{translate:-3px -77px;position:relative;z-index:1}
+#candle .tags span{position:relative;z-index:1;translate:0 39px}
+#candle .tags span+span{translate:0 37px}
+.research-topic[aria-labelledby=genai]{background-color:#fff}
+#genai,#security{color:#ffcb32}
+#publications{translate:6px -48px;z-index:1;min-height:1184px}
+#publications-heading{color:#15376e;font-size:28px;translate:24px 19px;position:relative;z-index:1}
+.edit-tag{background:#c6eae1;color:#30415b;font-size:12px;margin:16px auto 0;flex-shrink:0;width:29.656%;max-width:none;translate:var(--shift,98px) 83px;position:relative;z-index:1;white-space:pre-line}
+.edit-dot{position:absolute;pointer-events:none;border-radius:50%;background:#ffcb32;width:18px;height:18px}
+#dot-interests{left:-4px;top:57px;z-index:2}
+#dot-research{left:74px;top:63px;z-index:3}
+#dot-publications{left:-4px;top:83px;z-index:4}
