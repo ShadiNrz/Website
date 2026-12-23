@@ -546,3 +546,38 @@ viewer.addEventListener("click", e => {
   reduced.addEventListener('change',schedule);
   layout();
 })();
+
+// Three questions take turns beside the interests, each with its shape. They wait while
+// off screen, and stop when someone pauses them.
+(() => {
+  const ask=document.querySelector('.ask'),items=[...ask.querySelectorAll('li')],steps=[...ask.querySelectorAll('.ask-steps button:not(.hold)')],hold=ask.querySelector('.hold');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ask.classList.add('still');return}
+  // Words arrive one after another.
+  for(const text of ask.querySelectorAll('.question')){
+    let count=0;const wrap=(word,key)=>{const span=document.createElement('span');span.style.setProperty('--w',count++);span.textContent=word;if(key)span.className='key';return span};
+    const pieces=[...text.childNodes].flatMap(node=>node.textContent.split(/(\s+)/).filter(Boolean).map(word=>/^\s+$/.test(word)?document.createTextNode(' '):wrap(word,node.nodeType===1)));
+    text.replaceChildren(...pieces);
+  }
+  const STAY=8200;
+  let now=0,left=STAY,last=0,seen=false,held=false,request=0;
+  const film=i=>items[i].querySelector('video');
+  function show(next){
+    if(next!==now){items[now].classList.remove('now');items[now].classList.add('gone');const old=now;setTimeout(()=>{items[old].classList.remove('gone');film(old).pause()},750)}
+    now=next;left=STAY;items[now].classList.remove('gone');items[now].classList.add('now');
+    steps.forEach((step,i)=>i===now?step.setAttribute('aria-current','true'):step.removeAttribute('aria-current'));
+    const video=film(now);try{video.currentTime=0}catch{}
+    if(seen)video.play().catch(()=>{});
+    film((now+1)%items.length).preload='auto';
+  }
+  function tick(time){
+    request=0;const past=Math.min(100,time-last);last=time;
+    if(!seen||held||document.hidden)return;
+    left-=past;if(left<=0)show((now+1)%items.length);
+    request=requestAnimationFrame(tick);
+  }
+  function run(){if(!request&&seen&&!held){last=performance.now();request=requestAnimationFrame(tick)}}
+  steps.forEach((step,i)=>step.addEventListener('click',()=>{show(i);run()}));
+  hold.addEventListener('click',()=>{held=!held;hold.classList.toggle('held',held);hold.setAttribute('aria-label',held?'Play the questions':'Pause the questions');const video=film(now);if(held)video.pause();else{if(!video.ended)video.play().catch(()=>{});run()}});
+  document.addEventListener('visibilitychange',run);
+  new IntersectionObserver(([entry])=>{seen=entry.isIntersecting;const video=film(now);if(!seen)video.pause();else if(!held&&!video.ended)video.play().catch(()=>{});run()},{threshold:.25}).observe(ask);
+})();
