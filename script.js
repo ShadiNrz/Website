@@ -89,7 +89,7 @@ filters.forEach((button) => {
 document.querySelector("#year").textContent = String(new Date().getFullYear());
 
 // Restart each short demo when it enters the viewport.
-const previews = document.querySelectorAll("#reddit-preview, #care-preview, #spark-preview");
+const previews = document.querySelectorAll("#care-preview, .clip");
 if ("IntersectionObserver" in window) {
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -101,6 +101,37 @@ if ("IntersectionObserver" in window) {
   previews.forEach(preview => preview.classList.add("in-view"));
 }
 
+
+// Each part of a scene enters at one time and leaves at another. The loop pauses off screen.
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const entrances = {
+    pop: { opacity: 0, transform: "scale(.55)" },
+    up: { opacity: 0, transform: "translateY(24px)" },
+    fade: { opacity: 0, transform: "none" },
+    shrink: { opacity: 0, transform: "scale(.96)" },
+  };
+  for (const clip of document.querySelectorAll(".clip")) {
+    const total = Number(clip.dataset.seconds), at = seconds => Math.min(1, seconds / total);
+    const parts = [...clip.querySelectorAll("[data-show]")].map(el => {
+      const [start, end] = el.dataset.show.split(" ").map(Number), kind = el.dataset.from;
+      const hidden = entrances[kind], shown = { opacity: 1, transform: "none" };
+      const away = { opacity: 0, transform: kind === "shrink" ? "scale(.12)" : "none" };
+      return el.animate([
+        hidden,
+        { ...hidden, offset: at(start), easing: "cubic-bezier(.2,1.3,.4,1)" },
+        { ...shown, offset: at(start + 0.5) },
+        { ...shown, offset: at(end - (kind === "shrink" ? 0.8 : 0.3)), easing: "ease-in" },
+        { ...away, offset: at(end) },
+        away,
+      ], { duration: total * 1000, iterations: Infinity });
+    });
+    parts.forEach(part => part.pause());
+    new IntersectionObserver(([entry]) => {
+      parts.forEach(part => entry.isIntersecting ? part.play() : part.pause());
+    }, { threshold: 0.2 }).observe(clip);
+  }
+})();
 
 const viewer = document.getElementById("viewer");
 const full = document.querySelector("#full-size");
@@ -202,17 +233,18 @@ viewer.addEventListener("click", e => {
   const mural=hero.querySelector('.door-mural');
   const stage=mural.querySelector('.door-scene');
   const room=stage.querySelector('.blue-room'), spark=stage.querySelector('.moving-light');
-  const credit=mural.querySelector('.art-credit');
+  const credit=hero.querySelector('.art-credit');
   let finish=()=>{};
   function alignArt(){
+    if(stage.classList.contains('opening'))return;
     const rect=hero.getBoundingClientRect(), portrait=photo.getBoundingClientRect();
     const intro=copy.getBoundingClientRect();
     const narrow=innerWidth<=800;
-    const left=portrait.left+portrait.width/2<rect.left+rect.width*.43;
-    const inset=Math.max(54,Math.min(110,rect.width*.062));
-    const horizontal=narrow?Math.max(49,intro.left+intro.width*.085):
-      (left?Math.min(rect.right-inset,intro.right+24):Math.max(rect.left+inset,intro.left-24));
-    const vertical=narrow?intro.top+intro.height*.46:rect.top+rect.height/2;
+    // Beside the introduction on wide screens, beside the portrait on narrow ones.
+    const half=room.getBoundingClientRect().height*250/470/2;
+    const horizontal=narrow?Math.max(half+12,(portrait.left+rect.left)/2):
+      intro.left-Math.min(60,Math.max(0,intro.left-rect.left-20))+half;
+    const vertical=narrow?portrait.top+portrait.height/2:intro.top+intro.height/2;
     mural.style.setProperty('--room-x',horizontal-rect.left+'px');
     mural.style.setProperty('--room-y',vertical-rect.top+'px');
   }
@@ -256,8 +288,8 @@ viewer.addEventListener("click", e => {
       {offset:.14,opacity:1,transform:start},
       {offset:.29,opacity:1,transform:start,easing:ease},
       {offset:narrow ? .60 : .64,opacity:1,transform:narrow?shift(dx-side,dy+base,size*.89):shift(0,0,.88),easing:'ease-in-out'},
-      ...(narrow?[{offset:.7,opacity:.095,transform:shift(dx-side,dy+base,size*.89),easing:ease}]:[]),
-      {offset:.81,opacity:narrow ? .1 : .32,transform:narrow?shift(0,0,.95):shift(0,0,.97),easing:'ease-out'},
+      ...(narrow?[{offset:.7,opacity:1,transform:shift(dx-side,dy+base,size*.89),easing:ease}]:[]),
+      {offset:.81,opacity:1,transform:narrow?shift(0,0,.95):shift(0,0,.97),easing:'ease-out'},
       {offset:.96,opacity:restingOpacity,transform:settled},
       {opacity:restingOpacity,transform:settled}]);
     run(credit,[{opacity:0},{offset:.86,opacity:0},{opacity:1}]);
@@ -289,7 +321,7 @@ viewer.addEventListener("click", e => {
       window.addEventListener(type,finish,{passive:true,signal:cancel.signal});
     reduced.addEventListener('change',finish,{signal:cancel.signal});
   }
-  if(window===window.top && root.classList.contains('arriving'))enter();
+  if(root.classList.contains('arriving'))enter();
   window.addEventListener('portfolio-entry',()=>requestAnimationFrame(enter));
   window.addEventListener('portfolio-stop',()=>finish());
 })();
@@ -383,16 +415,16 @@ viewer.addEventListener("click", e => {
   reduced.addEventListener('change',schedule);
 })();
 
-// Leaves drift in from the corner, follow the reader down the page and settle on the
+// Four leaves leave the portrait, follow the reader down the page and settle on the
 // cypress. Each brings a word. The words give way to the caption; the leaves stay.
 (() => {
   const tree=document.querySelector('.cypress'),caption=document.querySelector('.sarv-caption');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   // Position and angle on the 260 x 780 artwork, and the word a leaf carries.
   const foliage=[
-    [130,49,-88,'Life'],[109,147,-111,'Courage'],[148,181,-61],[98,247,-119],
-    [167,297,-57,'Authenticity'],[81,345,-124,'Steadfastness'],[184,380,-56],[70,447,-126],
-    [195,495,-52,'Dignity'],[54,551,-123,'Resilience'],[206,585,-45,'Ambition']
+    [130,49,-88],[109,147,-111,'Courage'],[148,181,-61],[98,247,-119],
+    [167,297,-57,'Resilience'],[81,345,-124,'Authenticity'],[184,380,-56],[70,447,-126],
+    [195,495,-52,'Ambition'],[54,551,-123],[206,585,-45]
   ];
   const drawing='<path class="plume" d="M0 0Q6-7 22-3Q14 5 0 0Z"/><path d="M0 0Q7 3 22-3Q14 5 0 0" fill="#324e23"/>'+
     '<path class="vein" d="M-2 0Q6 1 20-2.7M5 0l3-2.8M8-.35l3.2-3.2M11-.86l3.6-2.8M14-1.46l2.9-2M6 .2l2 1.6M9-.25l2 1.5M12-.8l2 1.3"/>'+
@@ -413,11 +445,18 @@ viewer.addEventListener("click", e => {
     return {node,f,i,order,word:words[order],home:settled[i]};
   });
   const last=flying.length-1;
+  // Where each leaf waits in the portrait, as a share of its size, with its angle.
+  const portrait=document.querySelector('.headshot'),perch=[[.24,.2,-72],[.13,.42,-128],[.8,.59,-48],[.13,.62,-152]];
+  const art=document.createElementNS(sky.namespaceURI,'svg');
+  art.setAttribute('viewBox','0 0 342 342');art.setAttribute('aria-hidden','true');art.classList.add('photo-leaves');
+  art.innerHTML=perch.map(([x,y,angle],k)=>'<g transform="translate('+x*342+' '+y*342+')"><g transform="rotate('+angle+') scale(1.35)"><g class="sway" style="animation-delay:-'+k*.9+'s">'+drawing+'</g></g><text x="'+[-34,-32,-42,-30][k]+'" y="19">'+flying[k].word.textContent+'</text></g>').join('');
+  portrait.append(art);
+  const perched=[...art.children];
   const clamp=x=>Math.max(0,Math.min(1,x));
   const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
   const mix=(a,b,t)=>a+(b-a)*t;
   // Seconds: gap between landings, one flight, and how long all the words stay.
-  const GAP=.34,FLIGHT=1.5,HOLD=2.3,LANDED=last*GAP+FLIGHT,END=LANDED+HOLD;
+  const GAP=.55,FLIGHT=2.1,HOLD=2.6,LANDED=last*GAP+FLIGHT,END=LANDED+HOLD;
   let played=0,clock=0,previous=0,request=0,busy=false;
 
   function layout(){
@@ -446,25 +485,28 @@ viewer.addEventListener("click", e => {
     const treeX=t.left+t.width/2-130*scale,treeY=t.top+(t.height-780*scale)/2;
     const page=scrollY/Math.max(1,document.documentElement.scrollHeight-h);
     const gutter=Math.max(small?7:13,Math.min(44,(innerWidth-Math.min(1140,innerWidth*.9))*.25));
+    const p=portrait.getBoundingClientRect(),unit=p.width/342*1.35;
     let moving=false;
     for(const {node,f:[x,y,angle],i,order,word,home} of flying){
-      const enter=smooth((scrollY-60-order*95)/420),fly=smooth((played-order*GAP)/FLIGHT);
+      const enter=smooth((scrollY-24-order*70)/430),fly=smooth((played-order*GAP)/FLIGHT);
       const landed=fly>=1;
       home.classList.toggle('waiting',!landed);
       word.classList.toggle('shown',landed&&played<END);
       node.style.display=landed||enter<=0?'none':'';
+      perched[order].classList.toggle('gone',enter>0);
       if(landed||enter<=0)continue;
       moving=true;
       const flutter=Math.sin(clock*1.15+order*1.7),drift=Math.sin(scrollY*.006+order*1.3);
-      const railX=gutter+flutter*(small?1.5:5)+drift*(small?1.5:5);
+      const railX=innerWidth-gutter-8+flutter*(small?1.5:5)+drift*(small?1.5:5);
       const railY=h*mix(.36,.6,page)+(order-last/2)*Math.min(46,h*.062)+Math.cos(clock*.9+order)*4;
-      const x0=mix(-30,railX,enter),y0=mix(-20-order*8,railY,enter);
-      const arc=Math.sin(Math.PI*fly);
-      const px=mix(x0,treeX+x*scale,fly)+arc*(x<130?-12:46),py=mix(y0,treeY+y*scale,fly)-arc*(34+order*5);
-      const size=mix(small?.72:1.05,sizeOf(i)*scale,fly);
-      const spin=mix(62+flutter*20+drift*24+(1-enter)*160,angle,fly)+arc*70*(order%2?1:-1);
+      const [sx,sy,rest]=perch[order];
+      const x0=mix(p.left+sx*p.width,railX,enter),y0=mix(p.top+sy*p.height,railY,enter)-Math.sin(Math.PI*enter)*26;
+      const arc=Math.sin(Math.PI*fly),lift=Math.min(150,h*.17);
+      const px=mix(x0,treeX+x*scale,fly)+arc*(x<130?-12:46),py=mix(y0,treeY+y*scale,fly)-arc*(lift+order*8);
+      const size=mix(mix(unit,small?.72:1.05,enter),sizeOf(i)*scale,fly);
+      const spin=mix(mix(rest,118+flutter*20+drift*24,enter)+Math.sin(Math.PI*enter)*80,angle,fly)+arc*70*(order%2?1:-1);
       node.setAttribute('transform','translate('+px+' '+py+') rotate('+spin+') scale('+size+' '+(x<130&&fly>.5?-size:size)+')');
-      node.style.opacity=Math.min(1,enter*1.6)*mix(small?.75:.92,1,fly);
+      node.style.opacity=mix(1,small?.8:.94,enter*(1-fly));
     }
     // The leaves that carry no word open quietly once the others arrive.
     settled.forEach((el,i)=>{if(!foliage[i][3])el.classList.toggle('waiting',played<LANDED*.55)});
