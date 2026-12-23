@@ -384,10 +384,6 @@ viewer.addEventListener("click", e => {
   }
   function paint(){
     pen.clearRect(0,0,width,height);
-    const center=width/2;
-    const glow=pen.createRadialGradient(center,middle,0,center,middle,radius*.75);
-    glow.addColorStop(0,'rgba(255,196,96,.34)');glow.addColorStop(.4,'rgba(150,214,200,.13)');glow.addColorStop(1,'rgba(255,255,255,0)');
-    pen.globalAlpha=1;pen.fillStyle=glow;pen.fillRect(center-radius,middle-radius,radius*2,radius*2);
     for(const g of grains){
       const t=(clock/g.cycle+g.start)%1;
       // At home, crossing, visiting, returning.
@@ -529,7 +525,7 @@ viewer.addEventListener("click", e => {
       const roll=mix(1,.42+.58*Math.abs(Math.cos(beat*.62+drift)),enter*(1-fly));
       node.setAttribute('transform','translate('+px+' '+py+') rotate('+spin+') scale('+size+' '+(x<130&&fly>.5?-size:size)*roll+')');
       const goal=word.getBoundingClientRect(),words=innerWidth>800?1:0;
-      const beside=px+mix(-14*unit,-2,enter),held=roomy?mix(beside,Math.max(37,Math.min(side-41,beside)),enter):beside;
+      const beside=px+mix(-14*unit,-2,enter),held=roomy?mix(beside,Math.max(37,Math.min(side-41,beside)),smooth((enter-.8)/.2)):beside;
       tag.setAttribute('x',mix(held,goal.left+goal.width/2,fly));
       tag.setAttribute('y',mix(py+mix((order<2?16:30)*unit,30,enter),goal.top+goal.height/2+4,fly));
       tag.style.opacity=roomy?words*smooth((enter-.35)/.5):Math.max(0,fly*2-1);
