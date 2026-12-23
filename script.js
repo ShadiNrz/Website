@@ -251,8 +251,8 @@ viewer.addEventListener("click", e => {
     const intro=copy.getBoundingClientRect();
     const narrow=innerWidth<=800;
     const horizontal=narrow?Math.max(49,intro.left+intro.width*.085):
-      copy.querySelector('h1').getBoundingClientRect().left-18-room.getBoundingClientRect().height*125/470;
-    const vertical=narrow?intro.top+intro.height*.46:rect.top+rect.height/2;
+      rect.left+parseFloat(getComputedStyle(hero.querySelector('.art-credit')).left)+parseFloat(getComputedStyle(room).height)*125/470;
+    const vertical=narrow?intro.top+intro.height*.46:portrait.top+portrait.height/2;
     mural.style.setProperty('--room-x',horizontal-rect.left+'px');
     mural.style.setProperty('--room-y',vertical-rect.top+'px');
   }
@@ -468,8 +468,10 @@ viewer.addEventListener("click", e => {
   const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
   const mix=(a,b,t)=>a+(b-a)*t;
   // Seconds: gap between landings, one flight, and how long all the words stay.
-  const GAP=.55,FLIGHT=2.1,HOLD=2.6,LANDED=last*GAP+FLIGHT,END=LANDED+HOLD;
-  let played=0,clock=0,previous=0,request=0,busy=false;
+  const GAP=.2,FLIGHT=1.25,HOLD=1.15,LANDED=last*GAP+FLIGHT,END=LANDED+HOLD;
+  let played=0,clock=0,previous=0,request=0,busy=false,wind=0,lastY=scrollY;
+  // Each leaf has its own weight, reach and rhythm.
+  const nature=[{x:-.5,y:-.12,lag:1,pace:1.1},{x:.7,y:.2,lag:1.7,pace:.74},{x:-.15,y:-.28,lag:.7,pace:1.32},{x:.45,y:.1,lag:2.1,pace:.9}];
 
   function layout(){
     const scale=Math.min(tree.clientWidth/260,tree.clientHeight/780),mid=tree.clientWidth/2,top=(tree.clientHeight-scale*780)/2;
@@ -491,7 +493,7 @@ viewer.addEventListener("click", e => {
     const t=tree.getBoundingClientRect(),h=innerHeight,small=innerWidth<=650;
     const seen=(Math.min(t.bottom,h)-Math.max(t.top,0))/t.height;
     // Play once the tree is in view. Scrolling well away lifts the leaves off again.
-    if(seen>.6)played=Math.min(END,played+dt);
+    if(seen>.4)played=Math.min(END,played+dt);
     else if(t.top>h+40)played=Math.max(0,Math.min(played,LANDED)-dt*3);
     const scale=Math.min(t.width/260,t.height/780);
     const treeX=t.left+t.width/2-130*scale,treeY=t.top+(t.height-780*scale)/2;
@@ -500,6 +502,7 @@ viewer.addEventListener("click", e => {
     const p=portrait.getBoundingClientRect(),unit=p.width/342;
     // Words travel beside the leaves wherever the margin has room for them.
     const side=document.querySelector('#research .shell')?.getBoundingClientRect().left||0,roomy=side>=74;
+    wind+=((scrollY-lastY)-wind)*Math.min(1,dt*5);lastY=scrollY;
     let moving=false;
     for(const {node,tag,f:[x,y,angle],i,order,word,home} of flying){
       const enter=smooth((scrollY-24-order*70)/430),fly=smooth((played-order*GAP)/FLIGHT);
@@ -510,18 +513,24 @@ viewer.addEventListener("click", e => {
       perched[order].classList.toggle('gone',enter>0);
       if(landed||enter<=0)continue;
       moving=true;
-      const flutter=Math.sin(clock*1.15+order*1.7),drift=Math.sin(scrollY*.006+order*1.3);
-      const railX=(roomy?side*.5:gutter)+flutter*(small?1.5:3)+drift*(small?1.5:3);
-      const railY=h*mix(.36,.6,page)+(order-last/2)*(roomy?Math.min(74,h*.1):Math.min(46,h*.062))+Math.cos(clock*.9+order)*4;
+      const self=nature[order],beat=clock*self.pace+order*2.1;
+      const flutter=Math.sin(beat)+.45*Math.sin(beat*2.3+1),drift=Math.sin(scrollY*.0045*self.pace+order*1.9);
+      const push=Math.max(-46,Math.min(46,wind*1.1))*self.lag;
+      const span=roomy?Math.min(20,side*.16):small?2:6,pitch=roomy?Math.min(78,h*.105):Math.min(58,h*.078);
+      const railX=(roomy?side*.5:gutter)+self.x*span+flutter*(small?1.5:4)+drift*(small?1.5:6);
+      const railY=h*mix(.36,.6,page)+(order-last/2+self.y)*pitch+Math.cos(beat*.8)*6-push;
       const [sx,sy,rest,grow]=perch[order];
       const x0=mix(p.left+sx*p.width,railX,enter),y0=mix(p.top+sy*p.height,railY,enter)-Math.sin(Math.PI*enter)*26;
       const arc=Math.sin(Math.PI*fly),lift=Math.min(150,h*.17);
       const px=mix(x0,treeX+x*scale,fly)+arc*(x<130?-12:46),py=mix(y0,treeY+y*scale,fly)-arc*(lift+order*8);
       const size=mix(mix(unit*grow,small?.72:1.05,enter),sizeOf(i)*scale,fly);
-      const spin=mix(mix(rest,118+flutter*20+drift*24,enter)+Math.sin(Math.PI*enter)*60,angle,fly)+arc*70*(order%2?1:-1);
-      node.setAttribute('transform','translate('+px+' '+py+') rotate('+spin+') scale('+size+' '+(x<130&&fly>.5?-size:size)+')');
+      const spin=mix(mix(rest,100+order*23+flutter*24+drift*34+push*.7,enter)+Math.sin(Math.PI*enter)*60,angle,fly)+arc*70*(order%2?1:-1);
+      // Turning in the air shows the leaf edge-on for a moment.
+      const roll=mix(1,.42+.58*Math.abs(Math.cos(beat*.62+drift)),enter*(1-fly));
+      node.setAttribute('transform','translate('+px+' '+py+') rotate('+spin+') scale('+size+' '+(x<130&&fly>.5?-size:size)*roll+')');
       const goal=word.getBoundingClientRect(),words=innerWidth>800?1:0;
-      tag.setAttribute('x',mix(px+mix(-14*unit,-2,enter),goal.left+goal.width/2,fly));
+      const beside=px+mix(-14*unit,-2,enter),held=roomy?mix(beside,Math.max(37,Math.min(side-34,beside)),enter):beside;
+      tag.setAttribute('x',mix(held,goal.left+goal.width/2,fly));
       tag.setAttribute('y',mix(py+mix((order<2?16:30)*unit,30,enter),goal.top+goal.height/2+4,fly));
       tag.style.opacity=roomy?words*smooth((enter-.35)/.5):Math.max(0,fly*2-1);
       node.style.opacity=mix(1,small?.8:.94,enter*(1-fly));
