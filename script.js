@@ -558,7 +558,7 @@ viewer.addEventListener("click", e => {
     const pieces=[...text.childNodes].flatMap(node=>node.textContent.split(/(\s+)/).filter(Boolean).map(word=>/^\s+$/.test(word)?document.createTextNode(' '):wrap(word,node.nodeType===1)));
     text.replaceChildren(...pieces);
   }
-  const STAY=8200;
+  const STAY=5000;
   let now=0,left=STAY,last=0,seen=false,held=false,request=0;
   const film=i=>items[i].querySelector('video');
   function show(next){
@@ -566,6 +566,8 @@ viewer.addEventListener("click", e => {
     now=next;left=STAY;items[now].classList.remove('gone');items[now].classList.add('now');
     steps.forEach((step,i)=>i===now?step.setAttribute('aria-current','true'):step.removeAttribute('aria-current'));
     const video=film(now);try{video.currentTime=0}catch{}
+    // The whole movement fits inside the question's five seconds.
+    video.playbackRate=1.15;
     if(seen)video.play().catch(()=>{});
     film((now+1)%items.length).preload='auto';
   }
