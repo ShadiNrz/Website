@@ -463,8 +463,8 @@ h1{font-size:clamp(34px,3.28vw,46px)}
 @media(max-width:800px){.hero{overflow-x:clip}}
 
 /* One set of columns and one left edge for every section */
-:root{--gutter:max(7vw,calc((100vw - var(--max))/2));--dot:12px}
-@media(max-width:1140px){:root{--gutter:5vw}}
+:root{--page:100vw;--gutter:max(7vw,calc((var(--page) - var(--max))/2));--dot:12px}
+@media(max-width:1140px){:root{--gutter:calc(var(--page)*.05)}}
 #interests .eyebrow,.section-heading h2{position:relative;display:block;margin:0;color:#15376e;font-size:clamp(21px,1.8vw,24.5px);line-height:1.2;font-weight:640;letter-spacing:-.035em;text-transform:none}
 #interests .eyebrow{margin-bottom:22px}
 #interests .eyebrow::before,.section-heading h2::before,#research-heading::before{content:"";position:absolute;left:-23px;top:calc(.6em - var(--dot)/2);width:var(--dot);height:var(--dot);border-radius:50%;background:var(--gold);box-shadow:none}
@@ -539,3 +539,24 @@ h1{font-size:clamp(34px,3.28vw,46px)}
 @media(max-width:560px){.introduction{padding-bottom:148px}}
 .art-credit i{display:block;font-style:normal}
 @media(min-width:801px){.art-credit i+i{margin-top:4px}}
+/* Shadi's own layout choices, December 23 */
+@media(min-width:801px){
+  .hero{--room-h:clamp(252px,26.3vw,383px)}
+  .hero .hero-copy{padding-left:calc(var(--room-left) + var(--room-w) + clamp(20px,2.3vw,33px) - var(--gutter))}
+  .research-interests{margin:-5px 6.6% 0 -6.6%}
+  .research-interests p:not(.eyebrow){font-size:clamp(15px,1.12vw,15.75px)}
+  .research-interests .read-more{margin-top:.55em}
+  #interests-title span{font-size:.92em}
+  .research-intro{margin-top:-19px}
+  #about-heading{margin-top:2px}
+  .sarv{gap:4px;margin-left:-30px}
+  .sarv-caption{gap:8px}
+  .sarv-caption strong{font-size:20px}
+  .sarv-caption span{font-size:13.75px}
+  .cypress{height:295px}
+}
+@media(min-width:801px) and (max-width:990px){
+  .hero{--room-h:218px}
+  .sarv{margin-left:0}
+  .cypress{height:228px}
+}

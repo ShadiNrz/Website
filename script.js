@@ -247,12 +247,14 @@ viewer.addEventListener("click", e => {
   const credit=mural.querySelector('.art-credit');
   let finish=()=>{};
   function alignArt(){
+    // Leave the scrollbar out of the page width, so the room lines up with the logo.
+    root.style.setProperty('--page',root.clientWidth+'px');
     const rect=hero.getBoundingClientRect(), portrait=photo.getBoundingClientRect();
     const intro=copy.getBoundingClientRect();
     const narrow=innerWidth<=800;
     const horizontal=narrow?Math.max(49,Math.min(74,intro.left+intro.width*.085)):
       rect.left+parseFloat(getComputedStyle(hero.querySelector('.art-credit')).left)+parseFloat(getComputedStyle(room).height)*125/470;
-    const vertical=narrow?intro.top+intro.height*.46:portrait.top+portrait.height/2;
+    const vertical=narrow?intro.top+intro.height*.46:portrait.top+portrait.height/2-7;
     mural.style.setProperty('--room-x',horizontal-rect.left+'px');
     mural.style.setProperty('--room-y',vertical-rect.top+'px');
   }
