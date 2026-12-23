@@ -555,7 +555,7 @@ viewer.addEventListener("click", e => {
   // Words arrive one after another.
   for(const text of ask.querySelectorAll('.question')){
     let count=0;const wrap=(word,key)=>{const span=document.createElement('span');span.style.setProperty('--w',count++);span.textContent=word;if(key)span.className='key';return span};
-    const pieces=[...text.childNodes].flatMap(node=>node.textContent.split(/(\s+)/).filter(Boolean).map(word=>/^\s+$/.test(word)?document.createTextNode(' '):wrap(word,node.nodeType===1)));
+    const pieces=[...text.childNodes].flatMap(node=>node.nodeName==='BR'?[node]:node.textContent.split(/(\s+)/).filter(Boolean).map(word=>/^\s+$/.test(word)?document.createTextNode(' '):wrap(word,node.nodeType===1)));
     text.replaceChildren(...pieces);
   }
   const STAY=5000;

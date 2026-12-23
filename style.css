@@ -677,3 +677,32 @@ h1{font-size:clamp(34px,3.28vw,46px)}
 @media(max-width:559px){.introduction{padding-bottom:calc(122px + var(--space))}}
 @media(min-width:560px) and (max-width:800px){.introduction{padding-bottom:calc(80px + var(--space))}}
 @media(max-width:800px){.research-intro{row-gap:10px}.research-intro .eyebrow{margin-bottom:0}.research-intro .about-prose{margin-top:0}}
+
+/* Shadi's third round, afternoon of December 23: a lighter room with her name over its edge,
+   and a lower contact section and footer. */
+@media(min-width:801px){
+  .blue-room{opacity:.3}
+  .hero .hero-copy{padding-left:calc(var(--room-w) + 9px)}
+  .hero .profile-bio p{position:relative;top:-7px;margin-right:4px}
+  .hero .profile-bio p+p{top:-12px}
+  .hero .socials{position:relative;top:4px}
+  #interests{grid-template-columns:36% 61.75%;column-gap:2.25%}
+  .research-interests p:not(.eyebrow){font-size:clamp(15px,1.13vw,16.1px)}
+  .research-interests .read-more{margin-top:1.7em}
+  .ask p.question{font-size:clamp(15px,1.15vw,16.4px);text-wrap:wrap}
+  .ask,.ask li{overflow:visible}
+  .contact-layout{grid-template-columns:clamp(200px,20%,232px) minmax(0,1.12fr) minmax(0,1fr)}
+  .sarv{gap:8px}.sarv-caption{gap:4px}
+  .sarv-caption strong{font-size:18px}.sarv-caption span{font-size:13px;line-height:1.45}
+  .cypress{height:215px;margin-bottom:-12px}
+  .contact-layout{padding-top:28px}
+  #contact .contact-links a{padding:7px 0;min-height:40px}
+  .footer{padding:9px 0}
+}
+@media(min-width:991px){.hero h1{position:relative;left:clamp(-65px,-4.55vw,-45px);top:-30px;width:max-content}}
+@media(max-width:800px){
+  .contact-layout{padding:26px 0 6px}
+  .sarv{gap:10px;margin-bottom:4px}
+  .footer{padding:12px 0;row-gap:4px}
+}
+@media(min-width:1200px){.ask p.question{white-space:nowrap}}
