@@ -14,10 +14,56 @@
 <meta content="https://www.shadinourriz.com/static/media/Shadii.jpeg" property="og:image"/>
 <meta content="#2457a6" name="theme-color"/>
 <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='none' stroke='%23264293' stroke-width='4' d='M36 14V9L20 2 4 10v4l32 14v3l-16 7-16-8v-5'/%3E%3C/svg%3E" rel="icon" type="image/svg+xml"/>
-<link href="assets/fonts.css" rel="stylesheet"/><link href="style.css?v=survey-1" rel="stylesheet"/>
-<script defer="" src="script.js?v=survey-1"></script>
+<link href="assets/fonts.css" rel="stylesheet"/><link href="style.css?v=light-1" rel="stylesheet"/>
+<script defer="" src="script.js?v=light-1"></script>
 </head>
 <body id="top">
+<script>if((window===window.top || location.search.includes('draft=1')) && (!location.hash || location.hash==='#about' || location.hash==='#top'))document.documentElement.classList.add('arriving')</script>
+<template id="doorway">
+  <div class="opening" aria-hidden="true">
+    <svg class="blue-room" viewBox="0 0 250 470" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="enamel" x2="0" y2="1"><stop stop-color="#d9f6ff"/><stop offset="1" stop-color="#70c5e0"/></linearGradient>
+        <linearGradient id="wall" x2=".08" y2="1"><stop stop-color="#029ddf"/><stop offset=".12" stop-color="#14bcf4"/><stop offset=".58" stop-color="#0084cd"/><stop offset="1" stop-color="#004d8e"/></linearGradient>
+        <linearGradient id="floor" x2=".02" y2="1"><stop stop-color="#00396b"/><stop offset=".19" stop-color="#006ab2"/><stop offset="1" stop-color="#004781"/></linearGradient>
+        <linearGradient id="ceiling" x2="0" y2="1"><stop stop-color="#007dd1"/><stop offset=".85" stop-color="#3bcafa"/><stop offset="1" stop-color="#0d94d4"/></linearGradient>
+        <linearGradient id="side" x2=".94" y2=".36"><stop stop-color="#007cc2"/><stop offset=".55" stop-color="#11b9f5"/><stop offset="1" stop-color="#0061a9"/></linearGradient>
+        <linearGradient id="rail" x2="0" y2="1"><stop stop-color="#e2faff"/><stop offset=".5" stop-color="#60ccf3"/><stop offset="1" stop-color="#0265a0"/></linearGradient>
+        <radialGradient id="sky" cx=".54" cy=".12" r=".84"><stop stop-color="#96eeff" stop-opacity=".6"/><stop offset=".6" stop-color="#64e6ff" stop-opacity=".05"/><stop offset="1" stop-color="#005688" stop-opacity="0"/></radialGradient>
+        <radialGradient id="blue-shadow"><stop stop-color="#013056" stop-opacity="0"/><stop offset=".76" stop-color="#013056" stop-opacity="0"/><stop offset="1" stop-color="#013056" stop-opacity=".22"/></radialGradient>
+        <radialGradient id="glint"><stop stop-color="#faffec"/><stop offset=".38" stop-color="#c5fff6" stop-opacity=".71"/><stop offset="1" stop-color="#3ce9ff" stop-opacity="0"/></radialGradient>
+        <filter id="haze" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
+        <filter id="ambient" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="2.3"/></filter>
+        <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".61" numOctaves="3" stitchTiles="stitch"/></filter>
+        <path id="ladder" d="M113 166V412M136 166V412M113 181H136M113 200H136M113 219H136M113 238H136M113 257H136M113 276H136M113 295H136M113 314H136M113 333H136M113 352H136M113 371H136M113 390H136"/>
+      </defs>
+      <rect width="250" height="470" fill="url(#enamel)"/>
+      <rect x="5" y="5" width="240" height="460" fill="url(#wall)"/>
+      <path d="M5 5H245L214 56H36Z" fill="url(#ceiling)"/>
+      <path d="M5 465H245L214 401H36Z" fill="url(#floor)"/>
+      <path d="M5 5L36 56V401L5 465Z" fill="url(#side)"/>
+      <path d="M245 5L214 56V401L245 465Z" fill="url(#wall)"/>
+      <path d="M36 401V56H214V401" fill="none" stroke="#003986" opacity=".42" stroke-width="5" filter="url(#ambient)"/>
+      <rect x="5" y="5" width="240" height="460" fill="url(#sky)"/>
+      <rect x="36" y="56" width="178" height="345" fill="url(#blue-shadow)"/>
+      <ellipse cx="125" cy="36" rx="43" ry="8" fill="#bcfaff"/>
+      <ellipse cx="125" cy="35" rx="41" ry="6.6" fill="#14253b"/>
+      <ellipse cx="125" cy="33" rx="38" ry="4.3" fill="#2a303f"/>
+      <use href="#ladder" transform="translate(-3 1)" stroke="#002a5e" stroke-width="4" opacity=".58" filter="url(#ambient)"/>
+      <use href="#ladder" stroke="#024c94" transform="translate(0 1)" stroke-width="3.2" opacity=".65"/>
+      <use href="#ladder" stroke="url(#rail)" stroke-width="2.1"/>
+      <path d="M114 166V412M137 166V412" fill="none" stroke="url(#rail)" stroke-width="1"/>
+      <rect x="5" y="5" width="240" height="460" opacity=".084" filter="url(#grain)"/>
+      <g class="room-glow">
+        <ellipse cx="201" cy="211" rx="83" ry="127" fill="url(#glint)"/>
+        <path fill="#fcffed" d="M218 286Q150 200 194 176Q202 171 218 180Z" filter="url(#haze)"/>
+        <ellipse cx="218" cy="202" rx="6" ry="108" fill="white" transform="rotate(2 218 202)"/>
+      </g>
+    </svg>
+    <div class="moving-light"></div>
+  </div>
+</template>
+
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
 <nav aria-label="Main navigation" class="shell nav">
@@ -50,6 +96,22 @@
 <p>Human–AI interaction is evolving too quickly to study only in hindsight; I want to help guide it as it develops. As conversational AI becomes part of daily life, the urgent question is not only what these systems can do, but what happens in the gap between how an interaction feels and what it actually does—for both the user and the system that learns from them.</p>
 <details class="read-more"><summary><span>Read more</span><span>Read less</span></summary><p>I am deeply interested in how AI systems reshape human cognition, behavior, wellbeing, and long-term sense of purpose. What draws me most is the co-evolutionary nature of this relationship: how people make sense of, internalize, and are transformed by AI, and how AI models interpret and adapt to each person's unique needs, experiences, and circumstances in return. With close attention to the diversity and complexity of human psychology, I aim to study, evaluate, and shape human–AI interactions that support people both in the moment and over the long run.</p></details>
 </div>
+<figure class="thoughts" aria-label="Connected research interests">
+  <svg class="filaments" aria-hidden="true" preserveAspectRatio="none"></svg>
+  <ul>
+    <li>Critical thinking</li>
+    <li>Imagination</li>
+    <li>Investigating thoughts</li>
+    <li>Experience</li>
+    <li>Reasoning</li>
+    <li>Explore</li>
+    <li>Design</li>
+    <li>Innovation</li>
+    <li>Decision</li>
+    <li>Develop</li>
+    <li>Evaluate</li>
+  </ul>
+</figure>
 </section>
 <section aria-labelledby="research-heading" class="section" id="research">
 <div class="shell">
@@ -451,6 +513,7 @@
 <div class="contact-links">
 <a href="mailto:shadinourriz@mines.edu"><span>Email<small>shadinourriz@mines.edu</small></span><span aria-hidden="true"><svg style="vertical-align:-.04em" aria-hidden="true" width=".85em" height=".85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 13 13 3M4 3h9v9"/></svg></span></a><a href="https://www.linkedin.com/in/shadi-nourriz/" rel="noopener noreferrer" target="_blank"><span>LinkedIn<small>Connect professionally</small></span><span aria-hidden="true"><svg style="vertical-align:-.04em" aria-hidden="true" width=".85em" height=".85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 13 13 3M4 3h9v9"/></svg></span></a><a href="https://scholar.google.com/citations?user=-Ar3UQ4AAAAJ&amp;hl=en" rel="noopener noreferrer" target="_blank"><span>Google Scholar<small>Find my research</small></span><span aria-hidden="true"><svg style="vertical-align:-.04em" aria-hidden="true" width=".85em" height=".85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 13 13 3M4 3h9v9"/></svg></span></a><a href="https://github.com/ShadiNrz" rel="noopener noreferrer" target="_blank"><span>GitHub<small>Explore my code</small></span><span aria-hidden="true"><svg style="vertical-align:-.04em" aria-hidden="true" width=".85em" height=".85em" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 13 13 3M4 3h9v9"/></svg></span></a>
 </div>
+<span class="cypress" aria-hidden="true"></span>
 </div>
 </section>
 </main>

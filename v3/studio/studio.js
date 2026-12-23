@@ -328,6 +328,7 @@ function render(){
  if(sel&&(!defs[sel]||removed(sel)))sel='';
  if(w.studioSections)w.studioSections.splice(0,w.studioSections.length,...state.order.sections.filter(id=>id!=='interests'&&!removed(id)).map(node),...(!state.order.sections.some(id=>id!=='interests'&&!removed(id))?[node('about')]:[]));
  if(w.updateNavigation)w.updateNavigation();
+ w.dispatchEvent(new w.Event('portfolio-layout'));
  position();
 }
 function resize(){
@@ -684,6 +685,7 @@ function connect(){
  .writing{z-index:405;resize:none;outline:2px solid #644ce7;border:none;padding:6px;border-radius:5px;box-shadow:0 5px 20px #100c4020;background:white;color:#152538}
  `;
  d.head.append(editor);
+ if(showDraft)return;
  function tool(id,tag='div'){
   const el=d.createElement(tag);el.className='studio-tool';el.id=id;el.hidden=true;d.body.append(el);return el;
  }
@@ -746,6 +748,7 @@ function setView(){
  const anchor=d.elementFromPoint(w.innerWidth/2,w.innerHeight*.4)?.closest('[data-studio]')?.dataset.studio;
  resize();position();
  if(anchor&&w.scrollY>40)jump(anchor);
+ w.dispatchEvent(new w.Event(view?'portfolio-entry':'portfolio-stop'));
 }
 function keys(e){
  if(e.target.matches('input:not([type=range]),textarea,select,[contenteditable]')||dialog.open||query('dialog[open]'))return;
@@ -1090,14 +1093,32 @@ for(const key of ['desktop','phone'])$('#'+key).onclick=()=>{
 document.addEventListener('keydown',keys);
 new ResizeObserver(resize).observe($('#stage'));
 resize();
+// Open this browser's draft as a full-size, read-only preview.
+const showDraft=new URLSearchParams(location.search).get('show')==='design';
+if(showDraft){
+ document.title='Shadi Nourriz — HCI Researcher';
+ document.body.classList.add('viewing');
+ document.querySelector('header').style.display='none';
+ phone=false;
+ view=true;
+ resize();
+}
 frame.onload=()=>{
  if(!frame.contentDocument?.querySelector('#about'))return;
  d=frame.contentDocument;w=frame.contentWindow;register();state=clone(initial);
  try{const saved=localStorage.getItem(storageKey);if(saved)state=validate(JSON.parse(saved));else if(window.portfolioSeed)state=validate(window.portfolioSeed.design)}catch{}
+ if(showDraft){
+  d.documentElement.classList.add('previewing');
+  connect();
+  render();resize();
+  w.addEventListener('resize',()=>{clearTimeout(resizeQueue);resizeQueue=setTimeout(render,80)});
+  w.dispatchEvent(new w.Event('portfolio-entry'));
+  return;
+ }
  connect();render();paint();persist();resize();focusInterestIcon();
 };
 if(window.portfolioSource)frame.srcdoc=window.portfolioSource;
-else frame.src='../index.html?v=survey-1';
+else frame.src='../index.html?v=light-1'+(showDraft?'&draft=1':'');
 
 // Package the current draft with this editor, fonts and media for local use.
 async function offline(button){
@@ -1115,7 +1136,7 @@ async function offline(button){
    });
   };
   let [page,editor,fontCSS,siteCSS,demos,siteJS,editorCSS,editorJS,tree]=await Promise.all([
-   read('../index.html'),read('index.html?v=survey-1'),read('../assets/fonts.css'),read('../style.css'),read('../demos.css'),read('../script.js'),read('studio.css?v=survey-1'),read('studio.js?v=survey-1'),asset('../assets/sarv.webp')
+   read('../index.html'),read('index.html?v=light-1'),read('../assets/fonts.css'),read('../style.css'),read('../demos.css'),read('../script.js'),read('studio.css?v=light-1'),read('studio.js?v=light-1'),asset('../assets/sarv.webp')
   ]);
   const files=[...new Set([...page.matchAll(/(?:href|src|srcset|poster)="(\.\.\/static\/[^"#]+)(?:#still)?"/g)].map(a=>a[1]))];
   const images=await Promise.all(files.map(file=>asset('../'+file)));
@@ -1127,12 +1148,12 @@ async function offline(button){
    .replace('img[src*=privacy]','#privacy img');
   files.forEach((file,i)=>page=page.replaceAll(file,images[i]));
   const seed={key:'.'+Date.now(),design:state};
-  const elementsJS=await read('elements.js?v=survey-1');
+  const elementsJS=await read('elements.js?v=light-1');
   const data='window.portfolioSeed='+JSON.stringify(seed)+';window.portfolioSource='+JSON.stringify(page)+';';
   editor=editor.replace(/<link rel="stylesheet" href="\.\.\/assets\/fonts.css">/,'')
-   .replace('<link rel="stylesheet" href="studio.css?v=survey-1">',()=>'<style>'+fontCSS+editorCSS+'</style>')
-   .replace('<script src="elements.js?v=survey-1"></script>',()=>script(elementsJS))
-   .replace('<script src="studio.js?v=survey-1"></script>',()=>script(data.replaceAll('<','\\u003c'))+script(editorJS.replaceAll('</script>','<\\/script>')));
+   .replace('<link rel="stylesheet" href="studio.css?v=light-1">',()=>'<style>'+fontCSS+editorCSS+'</style>')
+   .replace('<script src="elements.js?v=light-1"></script>',()=>script(elementsJS))
+   .replace('<script src="studio.js?v=light-1"></script>',()=>script(data.replaceAll('<','\\u003c'))+script(editorJS.replaceAll('</script>','<\\/script>')));
   const link=document.createElement('a');
   link.download='Shadi-Portfolio-Studio.html';link.href=URL.createObjectURL(new Blob([editor],{type:'text/html;charset=utf-8'}));
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
