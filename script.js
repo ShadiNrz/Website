@@ -282,7 +282,7 @@ viewer.addEventListener("click", e => {
     const shift=(dx,dy,s=1)=>'translate3d('+dx+'px,'+dy+'px,0) scale('+s+')';
     const timeline=[];
     function run(el,frames){
-      timeline.push(el.animate(frames,{duration:3000,fill:'both'}));
+      timeline.push(el.animate(frames,{duration:narrow?2600:2100,fill:'both'}));
     }
     const ease='cubic-bezier(.42,0,.25,1)';
     // The artwork settles at the same coordinates that it occupies at rest.
@@ -299,7 +299,7 @@ viewer.addEventListener("click", e => {
       {offset:.29,opacity:1,transform:start,easing:ease},
       {offset:narrow ? .60 : .64,opacity:1,transform:narrow?shift(dx-side,dy+base,size*.89):shift(0,0,.88),easing:'ease-in-out'},
       ...(narrow?[{offset:.7,opacity:.095,transform:shift(dx-side,dy+base,size*.89),easing:ease}]:[]),
-      {offset:.81,opacity:narrow ? .1 : .66,transform:narrow?shift(0,0,.95):shift(0,0,.97),easing:'ease-out'},
+      {offset:.78,opacity:narrow ? .1 : .38,transform:narrow?shift(0,0,.95):shift(0,0,.97),easing:'ease-out'},
       {offset:.96,opacity:restingOpacity,transform:settled},
       {opacity:restingOpacity,transform:settled}]);
     run(credit,[{opacity:0},{offset:.86,opacity:0},{opacity:1}]);
@@ -318,7 +318,7 @@ viewer.addEventListener("click", e => {
       {offset:.72,opacity:.84,translate:narrow?side*.84+'px 0':photoEnd,clipPath:'circle(53% at 50% 50%)',easing:'ease-in-out'},
       {offset:narrow ? .97:.87,opacity:1,translate:photoEnd,clipPath:'circle(86% at 50% 50%)'},
       {opacity:1,translate:photoEnd,clipPath:'circle(100% at 50% 50%)'}]);
-    run(copy,[{opacity:0,translate:copyOffset==='none'?'0 9px':textEnd},{offset:narrow ? .06:.78,opacity:0,translate:copyOffset==='none'?'0 9px':textEnd,easing:'ease-out'},{offset:narrow ? .52:1,opacity:1,translate:textEnd},{opacity:1,translate:textEnd}]);
+    run(copy,[{opacity:0,translate:copyOffset==='none'?'0 9px':textEnd},{offset:narrow ? .06:.62,opacity:0,translate:copyOffset==='none'?'0 9px':textEnd,easing:'ease-out'},{offset:narrow ? .52:.88,opacity:1,translate:textEnd},{opacity:1,translate:textEnd}]);
     const cancel=new AbortController();
     finish=()=>{
       cancel.abort();
