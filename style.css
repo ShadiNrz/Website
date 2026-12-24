@@ -499,7 +499,7 @@ h1{font-size:clamp(34px,3.28vw,46px)}
 /* The launch card leads with its title, then its labels, with even spacing */
 #candle .research-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
 #candle-title{order:-1;margin:0 0 12px}
-#genai,#security{color:#ffcb32}
+#survey-title,#privacy-title{color:#ffcb32}
 #candle .tags{margin:0 0 12px}
 .project-facts{text-wrap:wrap}
 .art-credit{text-wrap:pretty}
@@ -780,3 +780,5 @@ h1{font-size:clamp(34px,3.28vw,46px)}
 .paper-row a:is(:hover,:focus-visible){background:var(--deep);color:#fff}
 @media(max-width:800px){.paper-row a{min-height:44px;padding:0 16px}}
 @media(max-width:480px){.did>div{grid-template-columns:1fr;gap:1px}}
+.research-copy .tags+.gist{margin-top:14px}
+.topic-heading{text-wrap:balance}
