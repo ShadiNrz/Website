@@ -198,3 +198,14 @@
 }
 @keyframes tap-ring { from { transform:scale(.5); opacity:.5; } to { transform:scale(1.5); opacity:0; } }
 @container (max-width:345px) { .rd-care .make { display:none; } }
+@media(min-width:801px) {
+@container (max-width:330px) {
+  .rd-care .rd-view.one .rd-label { padding-block:5px 2px; }
+  .rd-care .rd-view.one .rd-row { min-height:0; height:29px; padding-block:0; }
+  .rd-care .rd-view.one .rd-ic { width:21px; height:21px; }
+}
+@container (max-width:265px) {
+  .rd-care .rd-view.one .rd-row { height:23.5px; }
+  .rd-care .rd-view.one .rd-ic { width:18px; height:18px; }
+}
+}
