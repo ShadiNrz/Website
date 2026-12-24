@@ -2,6 +2,8 @@
 
 /* Two short Reddit films, drawn as a live page: a peer-support community, and CSSpark_Bot at work. */
 .rd { container-type:inline-size; height:clamp(200px,18.5vw,250px); overflow:hidden; border-radius:18px; background:#0e1113; color:#f2f4f5; }
+.rd { isolation:isolate; clip-path:inset(0 round 18px); }
+.rd-view { border-radius:0 0 18px 18px; }
 .rd-in { --u:calc(100cqw/320); position:relative; height:100%; font-size:max(11px,calc(9.4*var(--u))); line-height:1.38; letter-spacing:-.003em; text-align:left; }
 .rd svg { width:1.35em; height:1.35em; flex:none; display:block; }
 .rd b { font-weight:680; }
@@ -69,6 +71,34 @@
 .rd-dots { position:absolute; display:flex; gap:4px; padding:7px 0; opacity:0; }
 .rd-dots i { width:5px; height:5px; border-radius:50%; background:#c3d0d4; }
 .rd-hand { position:absolute; z-index:4; left:46%; top:74px; width:17px!important; height:17px!important; opacity:0; filter:drop-shadow(0 2px 3px #0008); }
+/* The peer-support film uses Reddit's light mode. */
+.rd-care, .rd-care :is(.rd-bar,.rd-view) { background:#fff; }
+.rd-care { color:#0f1a1c; box-shadow:inset 0 0 0 1px #d5dfe4; }
+.rd-care::after { content:""; position:absolute; inset:0; z-index:5; border:1px solid #d5dfe4; border-radius:18px; pointer-events:none; }
+.rd-care { position:relative; }
+.rd-care .rd-bar { border-color:#dfe6e9; }
+.rd-care .rd-bar>b { color:#ff4500; }
+.rd-care .rd-search { background:#e5ebee; color:#5c6c74; }
+.rd-care .rd-chip { background:#fff; border-color:#c3cfd4; color:#0f1a1c; }
+.rd-care .rd-chip i { background:#6a8cff; color:#fff; }
+.rd-care .rd-ic { color:#fff; }
+.rd-care .rd-head .rd-ic { box-shadow:0 0 0 4px #fff; }
+.rd-care .rd-banner { background:linear-gradient(90deg,#dbe4f7,#c9d7f6); }
+.rd-care .rd-label, .rd-care .rd-sort, .rd-care .rd-by, .rd-care .rd-card small, .rd-care .rd-join { color:#5c6c74; }
+.rd-care .rd-head em { background:#0a449b; color:#fff; }
+.rd-care .rd-head em.make { background:none; color:#0f1a1c; box-shadow:inset 0 0 0 1px #8ba2ad; white-space:nowrap; }
+.rd-care .rd-head em+em { margin-left:-3px; }
+.rd-care .rd-about { color:#33464c; }
+.rd-care .rd-about small b, .rd-care .rd-title, .rd-care .rd-card b, .rd-care .rd-by b { color:#0f1a1c; }
+.rd-care .rd-pin { padding:8px 14px 5px; color:#33464c; }
+.rd-care .rd-card { padding:7px 11px; border-color:#d5dfe4; }
+.rd-care .rd-post { border-color:#e2e9ec; }
+.rd-care .rd-text { color:#2a3c42; }
+.rd-care .rd-acts span { background:#e5ebee; color:#0f1a1c; }
+.rd-care .rd-reply .rd-acts span { background:none; color:#5c6c74; }
+.rd-care .rd-join { border-color:#c3cfd4; }
+.rd-care .rd-by .op { color:#0a5bd3; }
+.rd-care .rd-hand path { fill:#111; stroke:#fff; }
 .rd .only-early, .rd .rd-hint { opacity:0; }
 @media(max-width:760px) { .rd { height:clamp(200px,58vw,300px); } }
 @media(prefers-reduced-motion:no-preference) {
@@ -98,7 +128,7 @@
 @keyframes rd-dot { to { transform:translateY(-3px); opacity:.5; } }
 @keyframes rd-list { 0%,18% { opacity:1; } 21%,97% { opacity:0; } 100% { opacity:1; } }
 @keyframes rd-late { 0%,18% { opacity:0; } 21%,97% { opacity:1; } 100% { opacity:0; } }
-@keyframes rd-pick { 0%,12% { background-color:#2a323600; } 14%,100% { background-color:#2a3236; } }
+@keyframes rd-pick { 0%,12% { background-color:#e5ebee00; } 14%,100% { background-color:#e5ebee; } }
 @keyframes rd-tap { 0%,5% { opacity:0; transform:translate(70px,95px); } 8% { opacity:1; } 14% { opacity:1; transform:none; } 16% { opacity:1; transform:scale(.8); } 18% { opacity:1; transform:none; } 21%,100% { opacity:0; transform:none; } }
 @keyframes rd-open { 0%,18% { opacity:0; transform:translateY(10px); } 21%,97% { opacity:1; transform:none; } 100% { opacity:0; transform:none; } }
 @keyframes rd-scroll-care { 0%,32% { transform:none; } 40%,57% { transform:translateY(var(--s1,-88px)); } 64%,97% { transform:translateY(var(--s2,-190px)); } 100% { transform:translateY(var(--s2,-190px)); } }
@@ -167,3 +197,4 @@
   .clip.in-view .tap { animation:tap-ring .9s ease-out infinite; }
 }
 @keyframes tap-ring { from { transform:scale(.5); opacity:.5; } to { transform:scale(1.5); opacity:0; } }
+@container (max-width:345px) { .rd-care .make { display:none; } }
