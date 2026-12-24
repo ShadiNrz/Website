@@ -796,3 +796,15 @@ h1{font-size:clamp(34px,3.28vw,46px)}
 }
 #candle .tagline{margin:0 0 8px;font-weight:630;color:var(--deep)}
 @media(max-width:800px){#candle .tagline+p{margin-top:0}}
+
+/* The whole candle stays in view, and the path has five steps. */
+.path{grid-template-columns:1.35fr 1fr 1.15fr 1.1fr 1fr}
+@media(min-width:801px){
+  #impact #candle{grid-template-columns:clamp(190px,21.5%,246px) minmax(0,1fr);column-gap:36px}
+  #candle .candle-screen img{object-position:center 18%}
+  #candle .research-copy>p{font-size:15.5px;line-height:1.6;margin:0 0 9px}
+  #candle .path{margin-top:14px}
+}
+@media(min-width:801px) and (max-width:1000px){#candle .path{gap:11px}#candle .path li::before{right:-11px}#candle .path li{font-size:12.5px}}
+@media(min-width:561px) and (max-width:800px){#candle .candle-screen img{aspect-ratio:1/1.14;width:min(420px,100%)}}
+@media(max-width:560px){.path{grid-template-columns:1fr}#candle .research-copy>p{margin:0 0 12px}}
