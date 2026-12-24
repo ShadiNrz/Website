@@ -1,4 +1,4 @@
-@import url("demos.css?v=5");
+@import url("demos.css?v=6");
 :root{--ink:#10264a;--text:#30415b;--blue:#2456bd;--line:#dce6f2;--quiet:#56708c;--gold:#ffcb32;--max:1140px}
 *{box-sizing:border-box}
 html{scroll-padding-top:90px;scroll-behavior:smooth}
@@ -81,8 +81,6 @@ details p{margin-top:12px}
 }
 .research-topic .topic-heading {scroll-margin-top:clamp(24px,3.5vw,40px)}
 @container (max-width: 280px) {
-  .spark-movie{height:254px}
-  .spark-type{font-size:clamp(9px,4cqw,11px)}
 }
 .research-topic .research-card:last-child{padding-bottom:0}
 .research-topic.gold {

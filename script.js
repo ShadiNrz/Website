@@ -89,7 +89,7 @@ filters.forEach((button) => {
 
 
 // Restart each short demo when it enters the viewport.
-const previews = document.querySelectorAll("#care-preview, #spark-preview, .clip");
+const previews = document.querySelectorAll("#care-preview, #reddit-preview, #spark-preview, .clip");
 if ("IntersectionObserver" in window) {
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -616,4 +616,19 @@ viewer.addEventListener("click", e => {
     let width=innerWidth;
     addEventListener("resize",() => { if(innerWidth!==width){ width=innerWidth; release(); } });
   });
+})();
+
+/* The Reddit films scroll to their own posts and replies, whatever the screen size. */
+(() => {
+  const place=() => document.querySelectorAll(".rd").forEach(film => {
+    const view=film.querySelector(".two"),page=view.querySelector(".rd-page"),end=Math.max(0,page.scrollHeight-view.clientHeight);
+    const stop=el => -Math.min(end,Math.max(0,el.offsetTop-4));
+    const [one,two,three]=film.matches(".rd-care")
+      ? [page.querySelector(".rd-post"),null,null]
+      : [page.querySelector(".rd-reply"),page.querySelector(".rd-paper"),null];
+    page.style.setProperty("--s1",`${stop(one)}px`);
+    page.style.setProperty("--s2",two ? `${-Math.min(end,two.getBoundingClientRect().top-page.getBoundingClientRect().top-6)}px` : `${-end}px`);
+    page.style.setProperty("--s3",`${-end}px`);
+  });
+  place(); document.fonts?.ready.then(place); addEventListener("resize",place);
 })();
