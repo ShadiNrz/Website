@@ -808,3 +808,18 @@ h1{font-size:clamp(34px,3.28vw,46px)}
 @media(min-width:801px) and (max-width:1000px){#candle .path{gap:11px}#candle .path li::before{right:-11px}#candle .path li{font-size:12.5px}}
 @media(min-width:561px) and (max-width:800px){#candle .candle-screen img{aspect-ratio:1/1.14;width:min(420px,100%)}}
 @media(max-width:560px){.path{grid-template-columns:1fr}#candle .research-copy>p{margin:0 0 12px}}
+
+/* Section subtitles, and the three phases of the online community project. */
+:is(#impact,#research) .section-heading>p{color:var(--blue);font-weight:500;font-size:clamp(16.7px,1.3vw,18.3px)}
+@media(min-width:801px){#research .section-heading{margin-bottom:10px}#research .section-heading>p{text-align:right}}
+.phases{display:grid;gap:15px;margin:18px 0 0;padding:0;list-style:none}
+.phases li{position:relative;padding-left:24px}
+.phases li::before{content:"";position:absolute;left:4px;top:15px;bottom:-30px;width:2px;background:color-mix(in srgb,var(--accent) 45%,#fff)}
+.phases li:last-child::before{display:none}
+.phases li::after{content:"";position:absolute;left:0;top:10px;width:10px;height:10px;border-radius:50%;background:var(--deep)}
+.phase-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.phase-top strong{font-size:16px;font-weight:680;color:var(--deep)}
+.phases p{margin:3px 0 4px;font-size:15px;line-height:1.5;text-wrap:pretty}
+.phases small{display:block;font-size:13px;line-height:1.5;font-weight:600;color:var(--quiet)}
+@media(max-width:800px){.phases li::after{top:17px}.phases li::before{top:22px;bottom:-37px}}
+#research .section-heading>p{text-wrap:balance}
