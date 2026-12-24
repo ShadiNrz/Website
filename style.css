@@ -706,3 +706,14 @@ h1{font-size:clamp(34px,3.28vw,46px)}
   .footer{padding:12px 0;row-gap:4px}
 }
 @media(min-width:1200px){.ask p.question{white-space:nowrap}}
+
+/* Her last touch: a bigger tree with its words closer to the top edge. */
+@media(min-width:801px){
+  .sarv{margin-top:-25px}
+  .sarv-caption{gap:0}
+  .sarv-caption strong{position:relative;left:5px}
+  .sarv-caption span{position:relative;left:23px}
+  .cypress{height:254px;margin-bottom:-23px}
+}
+@media(min-width:801px) and (max-width:1199px){.sarv-caption span{left:8px}}
+@media(min-width:1200px){.virtue{font-size:14.75px}}
