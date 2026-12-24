@@ -874,3 +874,15 @@ h1{font-size:clamp(34px,3.28vw,46px)}
   .hero .profile-bio p{color:var(--ink)}
 }
 @media(min-width:801px){.hero:has(.opening) .hero-copy{position:relative;z-index:3}.art-credit{width:max-content;white-space:nowrap}}
+
+/* A clear border before the product impact section. */
+#impact{border-top:1px solid #cfdcec}
+/* Research interests in three short, evenly set parts. */
+.research-interests{display:grid;gap:16px}
+.aim h3{margin:0 0 3px;font-size:15px;line-height:1.4;font-weight:680;letter-spacing:-.01em;color:var(--blue)}
+#interests .research-interests .aim p{margin:0;line-height:1.62;text-wrap:pretty}
+.aim strong{font-weight:680;color:var(--ink)}
+/* The plus follows its project's title color. */
+.research-topic.gold summary{color:var(--gold);font-weight:700}
+@media(min-width:801px){.blue-room{opacity:.17}}
+@media(max-width:800px){.blue-room{opacity:.18}}
