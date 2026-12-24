@@ -823,3 +823,10 @@ h1{font-size:clamp(34px,3.28vw,46px)}
 .phases small{display:block;font-size:13px;line-height:1.5;font-weight:600;color:var(--quiet)}
 @media(max-width:800px){.phases li::after{top:17px}.phases li::before{top:22px;bottom:-37px}}
 #research .section-heading>p{text-wrap:balance}
+
+/* Reddit has its own color; details open with a plus; text starts level with the picture. */
+.research-topic.blue{--accent:#2f6fde;--deep:#1d4fae;--pale:#e6eefc}
+@media(min-width:801px){.research-grid .research-card{align-items:start;column-gap:2.8%}}
+.research-copy .glide summary{margin-top:6px;font-size:15.5px}
+.ongoing{margin:4px 0 0;padding:2px 0 2px 14px;border-left:3px solid var(--accent);font-size:15px;font-weight:600;color:var(--deep)}
+.more .phases{margin-top:8px}
