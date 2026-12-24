@@ -1,4 +1,4 @@
-@import url("demos.css?v=4");
+@import url("demos.css?v=5");
 :root{--ink:#10264a;--text:#30415b;--blue:#2456bd;--line:#dce6f2;--quiet:#56708c;--gold:#ffcb32;--max:1140px}
 *{box-sizing:border-box}
 html{scroll-padding-top:90px;scroll-behavior:smooth}
@@ -717,3 +717,14 @@ h1{font-size:clamp(34px,3.28vw,46px)}
 }
 @media(min-width:801px) and (max-width:1199px){.sarv-caption span{left:8px}}
 @media(min-width:1200px){.virtue{font-size:14.75px}}
+
+/* "More about this research" opens and closes in one smooth glide. */
+.more{display:grid;grid-template-rows:1fr}
+.more>div{min-height:0;overflow:hidden}
+.glide .more{grid-template-rows:0fr;opacity:0;transition:grid-template-rows .55s cubic-bezier(.3,.05,.15,1),opacity .4s ease}
+.glide.is-open .more{grid-template-rows:1fr;opacity:1}
+.research-copy .glide summary span{display:grid;place-items:center;width:26px;height:26px;line-height:1;transition:transform .55s cubic-bezier(.3,.05,.15,1)}
+.research-copy .glide[open]:not(.is-open) summary span{transform:none}
+.research-copy .glide.is-open summary span{transform:rotate(135deg)}
+@media(prefers-reduced-motion:reduce){.glide .more,.research-copy .glide summary span{transition:none}}
+.research-copy .glide summary{min-height:44px;margin-top:12px}

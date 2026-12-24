@@ -72,51 +72,51 @@
 @keyframes typing-dot { to { transform:translateY(-3px); } }
 @keyframes show-result { 0%,61% { opacity:0; transform:translateY(9px); } 66%,100% { opacity:1; transform:none; } }
 
-/* A question, two peers, a care provider, and a circle of care. */
+/* Two moments of care, then the words people use for it. One 15-second loop. */
 .care-film { height:clamp(200px,18.5vw,250px); overflow:hidden; border-radius:18px; background:linear-gradient(#fdf6e8,#e4f4f1 72%); box-shadow:inset 0 0 0 1px #dcebe7; }
 .care-film svg { display:block; width:100%; height:100%; font-family:"DM Sans",sans-serif; }
 .care-film text { font-size:11.6px; font-weight:600; fill:#17324a; letter-spacing:-.01em; }
-.care-film .ending { font-size:12.4px; fill:#0c6b66; font-weight:680; }
-.care-film .say rect { stroke:#17324a14; }
-.care-film .question, .care-film .low, .care-film .reflect { opacity:0; }
-.care-film .me-too, .care-film .here { opacity:0; }
-.care-film g { transform-box:fill-box; transform-origin:50% 100%; }
-.care-film g[transform] { transform-box:view-box; transform-origin:0 0; }
 @media(max-width:760px) { .care-film { height:clamp(200px,58vw,300px); } }
+.care-story { position:relative; isolation:isolate; background:#3f6391; box-shadow:none; }
+.care-story .shot { position:absolute; inset:0; isolation:isolate; }
+.care-story .shot img { display:block; width:100%; height:100%; object-fit:cover; }
+.care-story .hands img { object-position:55% 60%; }
+.care-story .together img { object-position:50% 38%; }
+.care-story .hands::after, .care-story .together::after { content:""; position:absolute; inset:0; background:linear-gradient(#0f264500 48%,#0f264573); }
+#care-preview .care-story .said { position:absolute; z-index:1; margin:0; padding:7px 13px; border-radius:16px 16px 16px 4px; background:#fff; color:#17324a; font-size:14px; line-height:1.35; font-weight:600; box-shadow:0 6px 18px #0f264533; }
+#care-preview .care-story .mine { border-radius:16px 16px 4px 16px; background:#0c6b66; color:#fff; }
+.care-story .ask-one { left:5%; top:16px; }
+.care-story .answer-one, .care-story .answer-two { right:5%; bottom:14px; }
+.care-story .words { background:radial-gradient(circle at 50% 42%,#5d82b4,#3f6391 78%); }
+.care-story .words text { text-anchor:middle; }
+.care-story .words .closing { fill:#fff; font-size:12.4px; font-weight:680; }
+/* Still version: the second photo. */
+.care-story .words { opacity:0; }
 @media(prefers-reduced-motion:no-preference) {
-  #care-preview.in-view :is(.question,.low,.happy,.peer,.guide,.say,.glow,.ending) { animation:12s ease-in-out infinite both; }
-  #care-preview.in-view .question { animation-name:care-question; }
-  #care-preview.in-view .low { animation-name:care-low; }
-  #care-preview.in-view .happy { animation-name:care-happy; }
-  #care-preview.in-view .one { animation-name:care-one; }
-  #care-preview.in-view .two { animation-name:care-two; }
-  #care-preview.in-view .me-too { animation-name:care-me-too; }
-  #care-preview.in-view .here { animation-name:care-here; }
-  #care-preview.in-view .guide { animation-name:care-guide; }
-  #care-preview.in-view .reflect { animation-name:care-reflect; }
-  #care-preview.in-view .glow { animation-name:care-glow; }
-  #care-preview.in-view .ending { animation-name:care-ending; }
-  #care-preview.in-view .circle-dots circle { animation:care-dots 12s ease-in-out calc(var(--n)*45ms) infinite both; }
-  #care-preview.in-view .bob { animation:care-bob 1.9s ease-in-out infinite alternate; }
-  #care-preview.in-view .one .bob { animation-delay:-.6s; }
-  #care-preview.in-view .guide .bob { animation-delay:-1.1s; }
-  #care-preview.in-view .two .bob { animation-delay:-1.5s; }
-  #care-preview.in-view .blink { transform-origin:50% 50%; animation:care-blink 3.7s infinite; }
+  .care-story .together, .care-story .said { opacity:0; }
+  #care-preview.in-view :where(.shot,.shot img,.said) { animation:15s cubic-bezier(.4,0,.3,1) infinite both; }
+  #care-preview.in-view .hands { animation-name:shot-one; }
+  #care-preview.in-view .together { animation-name:shot-two; }
+  #care-preview.in-view .words { animation-name:shot-three; }
+  #care-preview.in-view .shot img { animation-timing-function:linear; }
+  #care-preview.in-view .hands img { animation-name:push-in; }
+  #care-preview.in-view .together img { animation-name:pull-out; }
+  #care-preview.in-view .ask-one { animation-name:say-one; }
+  #care-preview.in-view .answer-one { animation-name:say-two; }
+  #care-preview.in-view .answer-two { animation-name:say-three; }
+  #care-preview.in-view .words text { transform-box:fill-box; transform-origin:50% 50%; animation:word-in 15s cubic-bezier(.2,.8,.3,1) calc(var(--n)*62ms) infinite both; }
+  #care-preview.in-view .words .closing { animation:closing-in 15s ease infinite both; }
 }
-@keyframes care-bob { to { transform:translateY(-2.5px); } }
-@keyframes care-blink { 0%,94%,100% { transform:scaleY(1); } 97% { transform:scaleY(.1); } }
-@keyframes care-question { 0%,4% { opacity:0; transform:scale(.6); } 8%,22% { opacity:1; transform:none; } 26%,100% { opacity:0; transform:scale(.9); } }
-@keyframes care-low { 0%,50% { opacity:1; } 53%,97% { opacity:0; } 100% { opacity:1; } }
-@keyframes care-happy { 0%,50% { opacity:0; } 53%,97% { opacity:1; } 100% { opacity:0; } }
-@keyframes care-one { 0%,23% { opacity:0; transform:translateX(-46px); } 29%,95% { opacity:1; transform:none; } 100% { opacity:0; transform:none; } }
-@keyframes care-two { 0%,28% { opacity:0; transform:translateX(46px); } 34%,95% { opacity:1; transform:none; } 100% { opacity:0; transform:none; } }
-@keyframes care-me-too { 0%,29% { opacity:0; transform:scale(.6); } 32%,46% { opacity:1; transform:none; } 50%,100% { opacity:0; transform:none; } }
-@keyframes care-here { 0%,34% { opacity:0; transform:scale(.6); } 37%,48% { opacity:1; transform:none; } 52%,100% { opacity:0; transform:none; } }
-@keyframes care-guide { 0%,46% { opacity:0; transform:translateY(20px) scale(.7); } 52%,95% { opacity:1; transform:none; } 100% { opacity:0; transform:none; } }
-@keyframes care-reflect { 0%,52% { opacity:0; transform:scale(.6); } 55%,69% { opacity:1; transform:none; } 73%,100% { opacity:0; transform:none; } }
-@keyframes care-glow { 0%,72% { opacity:0; transform:scale(.3); } 78% { opacity:1; transform:scale(1.1); } 82%,95% { opacity:1; transform:none; } 100% { opacity:0; transform:none; } }
-@keyframes care-ending { 0%,74% { opacity:0; } 80%,95% { opacity:1; } 100% { opacity:0; } }
-@keyframes care-dots { 0%,68% { opacity:0; } 73%,94% { opacity:1; } 99%,100% { opacity:0; } }
+@keyframes shot-one { 0%,31% { opacity:1; } 37%,94% { opacity:0; } 100% { opacity:1; } }
+@keyframes shot-two { 0%,31% { opacity:0; } 37%,60% { opacity:1; } 66%,100% { opacity:0; } }
+@keyframes shot-three { 0%,60% { opacity:0; } 65%,94% { opacity:1; } 100% { opacity:0; } }
+@keyframes push-in { 0% { transform:scale(1.02); } 38%,93% { transform:scale(1.12); } 93.1%,100% { transform:scale(1.02); } }
+@keyframes pull-out { 0%,30% { transform:scale(1.14); } 68%,100% { transform:scale(1.02); } }
+@keyframes say-one { 0%,5% { opacity:0; transform:translateY(10px); } 9%,31% { opacity:1; transform:none; } 36%,100% { opacity:0; transform:none; } }
+@keyframes say-two { 0%,15% { opacity:0; transform:translateY(10px); } 19%,31% { opacity:1; transform:none; } 36%,100% { opacity:0; transform:none; } }
+@keyframes say-three { 0%,41% { opacity:0; transform:translateY(10px); } 45%,59% { opacity:1; transform:none; } 64%,100% { opacity:0; transform:none; } }
+@keyframes word-in { 0%,63% { opacity:0; transform:scale(.55); } 69%,100% { opacity:1; transform:none; } }
+@keyframes closing-in { 0%,76% { opacity:0; } 82%,100% { opacity:1; } }
 
 /* Short scenes whose parts appear on a shared timeline (data-show, in seconds). */
 .care-film.night { background:#0e1113; box-shadow:none; }

@@ -583,3 +583,37 @@ viewer.addEventListener("click", e => {
   document.addEventListener('visibilitychange',run);
   new IntersectionObserver(([entry])=>{seen=entry.isIntersecting;const video=film(now);if(!seen)video.pause();else if(!held&&!video.ended)video.play().catch(()=>{});run()},{threshold:.25}).observe(ask);
 })();
+
+/* Open and close "More about this research" smoothly, without moving the picture beside it. */
+(() => {
+  const calm=matchMedia("(prefers-reduced-motion: reduce)");
+  document.querySelectorAll(".research-card details").forEach(details => {
+    const card=details.closest(".research-card"),more=details.querySelector(".more"),summary=details.querySelector("summary");
+    if(!more) return;
+    details.classList.add("glide");
+    /* The card centers its two sides; hold them where they are while the text grows. */
+    const hold=() => {
+      if(card.dataset.held || getComputedStyle(card).display!=="grid") return;
+      const top=card.getBoundingClientRect().top+parseFloat(getComputedStyle(card).paddingTop)+parseFloat(getComputedStyle(card).borderTopWidth);
+      const gaps=[...card.children].map(side => side.getBoundingClientRect().top-top);
+      [...card.children].forEach((side,n) => { side.style.alignSelf="start"; side.style.marginTop=`${gaps[n]}px`; });
+      card.dataset.held="1";
+    };
+    const release=() => { [...card.children].forEach(side => { side.style.alignSelf=side.style.marginTop=""; }); delete card.dataset.held; };
+    const finish=() => { if(!details.classList.contains("is-open")){ details.open=false; release(); } };
+    summary.addEventListener("click",event => {
+      event.preventDefault();
+      if(details.classList.contains("is-open")){
+        details.classList.remove("is-open");
+        if(calm.matches) finish();
+      }else{
+        hold(); details.open=true; more.offsetHeight; details.classList.add("is-open");
+      }
+    });
+    more.addEventListener("transitionend",event => { if(event.target===more && event.propertyName==="grid-template-rows") finish(); });
+    /* Opened by the browser itself, for example by find-in-page. */
+    details.addEventListener("toggle",() => { if(details.open && !details.classList.contains("is-open") && !card.dataset.held) details.classList.add("is-open"); });
+    let width=innerWidth;
+    addEventListener("resize",() => { if(innerWidth!==width){ width=innerWidth; release(); } });
+  });
+})();
