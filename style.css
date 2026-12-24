@@ -782,3 +782,17 @@ h1{font-size:clamp(34px,3.28vw,46px)}
 @media(max-width:480px){.did>div{grid-template-columns:1fr;gap:1px}}
 .research-copy .tags+.gist{margin-top:14px}
 .topic-heading{text-wrap:balance}
+
+/* Shadi's smaller impact card. */
+@media(min-width:801px){
+  #impact #candle{grid-template-columns:29% minmax(0,1fr);min-height:0}
+  #candle .research-copy{padding:22px 34px 20px 0}
+  #candle h3{font-size:clamp(21px,1.75vw,24.5px);margin-bottom:4px}
+  #candle .research-copy>p{font-size:15px;line-height:1.55;margin:0 0 4px}
+  #candle .research-copy>.tagline{font-weight:630;color:var(--deep)}
+  #candle .path{margin-top:12px}
+  #candle .path li{font-size:13px}#candle .path strong{font-size:13.5px}
+  #candle .text-link{font-size:14px;margin-top:8px}
+}
+#candle .tagline{margin:0 0 8px;font-weight:630;color:var(--deep)}
+@media(max-width:800px){#candle .tagline+p{margin-top:0}}
