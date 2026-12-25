@@ -981,3 +981,4 @@ h1{font-size:clamp(34px,3.28vw,46px)}
   .aim h3{font-size:16.7px;margin-bottom:0}
 }
 @media(min-width:801px){#contact h2+p .button{position:relative;gap:5px}#contact h2+p .button::after{content:"";position:absolute;inset:-11px -8px}}
+@media(max-width:1000px){#contact h2+p .button{gap:6px;margin-left:0}}
