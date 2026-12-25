@@ -886,3 +886,17 @@ h1{font-size:clamp(34px,3.28vw,46px)}
 .research-topic.gold summary{color:var(--gold);font-weight:700}
 @media(min-width:801px){.blue-room{opacity:.17}}
 @media(max-width:800px){.blue-room{opacity:.18}}
+
+/* Shadi's layout, evening of December 24: the first paragraph under the title, the second to its right,
+   and even right edges for the longer texts. */
+@media(min-width:801px){
+  #research .research-intro{display:block}
+  #research .about-prose{margin:0}
+  #research .about-prose p{width:64.2%;margin:0 0 0 23px}
+  #research .about-prose p+p{width:63%;margin:4px 0 0 37%}
+}
+@media(min-width:1100px){
+  #interests{grid-template-columns:35% 63%;column-gap:2%}
+  #interests .research-interests .aim p,#research .about-prose p{text-align:justify;text-wrap:wrap}
+  #interests .research-interests .aim p{font-size:clamp(14.8px,1.1vw,15.6px);letter-spacing:-.003em}
+}
