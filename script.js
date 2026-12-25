@@ -462,7 +462,7 @@ viewer.addEventListener("click", e => {
   const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
   const mix=(a,b,t)=>a+(b-a)*t;
   // Seconds: gap between landings, one flight, and how long the words stay.
-  const GAP=.2,FLIGHT=1.25,HOLD=2.8,LANDED=last*GAP+FLIGHT,SPEAK=LANDED+HOLD,END=SPEAK+.4;
+  const GAP=.12,FLIGHT=1,HOLD=1.1,LANDED=last*GAP+FLIGHT,SPEAK=LANDED+HOLD,END=SPEAK+.4;
   let played=0,clock=0,previous=0,request=0,busy=false,wind=0,lastY=scrollY;
   // Each leaf has its own weight, reach and rhythm.
   const nature=[{x:-.5,y:-.12,lag:1,pace:1.1},{x:.7,y:.2,lag:1.7,pace:.74},{x:-.15,y:-.28,lag:.7,pace:1.32},{x:.45,y:.1,lag:2.1,pace:.9}];

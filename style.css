@@ -316,7 +316,7 @@ h1{text-align:center;font-size:clamp(30px,8.25vw,52px);margin-bottom:23px}
 /* Reserve the inscription's space while the last leaves unfold. */
 .contact-layout{grid-template-columns:clamp(178px,18%,208px) minmax(0,1.12fr) minmax(0,1fr);column-gap:4%}
 .sarv{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center}
-.sarv-caption{display:grid;gap:4px;color:#41645d;font-size:14.43px;line-height:1.43;text-wrap:balance;transition:opacity .75s ease,transform .75s ease}
+.sarv-caption{display:grid;gap:4px;color:#41645d;font-size:14.43px;line-height:1.43;text-wrap:balance;transition:opacity .45s ease,transform .45s ease}
 .sarv-caption strong{font-size:19.98px;color:#086345;letter-spacing:-.028em;font-weight:640}
 .sarv-caption span{max-width:31ch}
 .cypress{height:204px}
