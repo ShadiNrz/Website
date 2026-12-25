@@ -1,4 +1,4 @@
-@import url("demos.css?v=8");
+@import url("demos.css?v=9");
 :root{--ink:#10264a;--text:#30415b;--blue:#2456bd;--line:#dce6f2;--quiet:#56708c;--gold:#ffcb32;--max:1140px}
 *{box-sizing:border-box}
 html{scroll-padding-top:90px;scroll-behavior:smooth}

@@ -27,6 +27,7 @@
 .rd-head .rd-ic { width:36px; height:36px; font-size:1.7em; box-shadow:0 0 0 4px #0e1113; }
 .rd-head strong { flex:1; padding-top:12px; font-size:1.5em; font-weight:740; white-space:nowrap; }
 .rd-head em { margin-top:14px; padding:2.500px 12px; border-radius:20px; background:#fff; color:#0e1113; font-style:normal; font-weight:680; }
+.rd-head em { flex:none; white-space:nowrap; }
 .rd-head em.joined { background:none; color:#fff; box-shadow:inset 0 0 0 1px #6a7a81; }
 .rd-about { padding:7px 14px 0; color:#a8babf; }
 .rd-about small { display:flex; gap:4px; margin-top:3px; white-space:nowrap; }
@@ -208,4 +209,10 @@
   .rd-care .rd-view.one .rd-row { height:23.5px; }
   .rd-care .rd-view.one .rd-ic { width:18px; height:18px; }
 }
+}
+@container (max-width:290px) {
+  .rd-head { gap:6px; padding:0 10px 0 12px; }
+  .rd-head .rd-ic { width:30px; height:30px; }
+  .rd-head strong { font-size:1.36em; }
+  .rd-head em { padding:2.500px 9px; }
 }
