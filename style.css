@@ -963,3 +963,21 @@ h1{font-size:clamp(34px,3.28vw,46px)}
   .aim h3{font-size:15.9px}
 }
 @media(min-width:801px) and (max-width:1000px){.art-credit{margin-top:14px}}
+
+/* Shadi's second round of sizes, night of December 24. */
+#impact{border-top:2px solid #9db6d6}
+@media(min-width:801px){
+  #research .about-prose p{font-size:clamp(15.3px,1.155vw,16.45px)!important}
+  #contact h2+p{font-size:clamp(15px,1.12vw,16px);font-weight:450;line-height:1.62}
+  #contact h2+p .button{display:inline-flex;margin:0 0 0 14px;padding:0;min-height:0;background:none;box-shadow:none;border:0;color:#3757b9;font-size:1.05em;font-weight:680;transform:none}
+  #contact h2+p .button:hover{text-decoration:underline;text-underline-offset:4px}
+  #interests .eyebrow{top:-15px}
+  #interests .ask .question{position:relative;left:-12px}
+}
+@media(max-width:800px){#contact h2+p .button{display:flex;width:fit-content;margin-top:16px}}
+@media(min-width:1100px){
+  #interests{grid-template-columns:33% 65%}
+  #interests .research-interests .aim p{font-size:clamp(15.3px,1.176vw,16.75px)}
+  .aim h3{font-size:16.7px;margin-bottom:0}
+}
+@media(min-width:801px){#contact h2+p .button{position:relative;gap:5px}#contact h2+p .button::after{content:"";position:absolute;inset:-11px -8px}}
