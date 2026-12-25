@@ -941,3 +941,24 @@ h1{font-size:clamp(34px,3.28vw,46px)}
   #publications .paper-link{grid-area:1/4/3/5}
 }
 @media(min-width:801px){#publications .publication-copy:not(:has(.paper-link)) .venue-detail{margin-right:70px}}
+
+/* Shadi's sizes, night of December 24, and a few key words in bold. */
+.profile-bio strong,#candle .research-copy>p strong,.phases p strong,.about-prose strong{font-weight:680;color:var(--ink)}
+#candle .research-copy>p strong{display:inline;margin:0;font-size:inherit}
+.phases p strong{font-size:inherit}
+#contact .eyebrow{font-size:17.2px}
+@media(min-width:801px){
+  #publications .section-heading h2{top:-26px;left:21px}
+  #publications .section-heading .text-link{position:relative;top:-17px}
+  #research .section-heading h2{top:-23px}
+  #impact .section-heading h2{top:-15px}
+  #research .section-heading>p{position:relative;top:-2px}
+  #research .about-prose p{font-size:clamp(14.7px,1.1vw,15.65px)!important;font-weight:450}
+  #candle .research-copy>p{font-weight:400}
+  .research-topic .research-copy .gist{font-size:16.2px}
+}
+:is(#impact,#research) .section-heading>p{font-weight:550}
+@media(min-width:1100px){
+  #interests .research-interests .aim p{font-size:clamp(14.9px,1.11vw,15.8px);letter-spacing:-.013em}
+  .aim h3{font-size:15.9px}
+}
