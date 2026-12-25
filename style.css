@@ -982,3 +982,9 @@ h1{font-size:clamp(34px,3.28vw,46px)}
 }
 @media(min-width:801px){#contact h2+p .button{position:relative;gap:5px}#contact h2+p .button::after{content:"";position:absolute;inset:-11px -8px}}
 @media(max-width:1000px){#contact h2+p .button{gap:6px;margin-left:0}}
+/* The line before the product impact section, in the site's own blue. */
+#impact{border-top:2px solid var(--blue)}
+/* The longest question stays inside its own column. */
+@media(min-width:801px){
+  #interests .ask p.question{font-size:clamp(13.6px,1.06vw,15px);width:auto;max-width:100%}
+}
