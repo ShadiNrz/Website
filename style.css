@@ -900,3 +900,28 @@ h1{font-size:clamp(34px,3.28vw,46px)}
   #interests .research-interests .aim p,#research .about-prose p{text-align:justify;text-wrap:wrap}
   #interests .research-interests .aim p{font-size:clamp(14.8px,1.1vw,15.6px);letter-spacing:-.003em}
 }
+
+/* Email under the portrait, and a compact publication list. */
+.degree a{display:block;width:fit-content;margin:0 auto 7px;color:var(--blue);font-weight:620;text-decoration:none}
+.degree a:hover{text-decoration:underline;text-underline-offset:3px}
+#publications .publication-venue{display:none}
+#publications .publication:not([hidden]){display:block;margin:0;padding:14px 18px 13px;border:1px solid var(--line);border-radius:14px;background:#fff}
+#publications .publication h3{margin:0;font-size:14.8px;line-height:1.4;font-weight:640}
+#publications .publication-copy .authors{margin:4px 0 9px;font-size:13px;line-height:1.5;color:var(--quiet)}
+#publications .publication-copy{display:flex;flex-wrap:wrap;align-items:center;gap:0 7px;height:100%}
+#publications .publication-copy>:is(h3,.authors){flex:1 0 100%}
+#publications .publication-copy>.authors{margin-bottom:auto;padding-bottom:9px}
+#publications :is(.venue-detail,.award,.paper-link){margin:0;padding:3px 10px;border-radius:20px;font-size:12px;line-height:1.5;font-weight:650}
+#publications .venue-detail{background:#e6eefc;color:#1d4fae}
+#publications .paper-link{border:1px solid #cfdcec;color:var(--ink);text-decoration:none}
+#publications .paper-link:hover{border-color:var(--blue);color:var(--blue)}
+#publications .section-heading{margin-bottom:16px}
+#publications .section-heading .text-link{font-size:14.5px}
+@media(max-width:800px){#publications .paper-link{padding:11px 16px}}
+.publication-list{display:grid;gap:12px}
+@media(min-width:900px){.publication-list{grid-template-columns:1fr 1fr;gap:12px 14px}}
+@media(min-width:991px){.degree a{position:relative;left:-35px}}
+#publications .publication-copy{align-content:start}
+#publications .publication-copy>.authors{margin-bottom:0}
+@media(max-width:800px){#publications .paper-link{position:relative;padding:3px 12px}#publications .paper-link::after{content:"";position:absolute;inset:-11px -6px}#publications .publication-copy{row-gap:6px}}
+@media(min-width:991px){.degree a{left:-39px;margin-bottom:11px}}
