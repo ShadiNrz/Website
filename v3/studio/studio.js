@@ -129,7 +129,9 @@ function register(){
  add(query('.contact-links'),'Contact links','box','contacts');
  all('.paper-preview,.candle-screen').forEach(e=>add(e,'Project visual','media',e.closest('article').id+'-visual'));
  all('.tags,.education-line,.publication-venue,.publication-filters').forEach(e=>add(e,e.matches('.tags')?'Project labels':e.matches('.education-line')?'Education':e.matches('.publication-venue')?'Venue':'Year filters','labels'));
- all('main h1,main h2,main h3,main h4,main p,main summary,.socials a,.contact-links a,.button,.text-link,.tags span,.award,.paper-link,.related,figcaption,.nav-links a,footer p').forEach(e=>{
+ // Use the former summary's registration slot for the expanded paragraph wrapper.
+ all('main .read-more,main h1,main h2,main h3,main h4,main p,main summary,.socials a,.contact-links a,.button,.text-link,.tags span,.award,.paper-link,.related,figcaption,.nav-links a,footer p').forEach(e=>{
+  if(e.matches('.read-more')){add(e,'Extra paragraph','box','extra-copy');return}
   if(e.closest('.sr-only,.spark-movie,.reddit-film')||e.classList.contains('sr-only'))return;
   add(e,e.matches('h1,h2,h3,h4')?'Heading':e.matches('.tags span,.award')?'Label':e.matches('a,summary')?'Link':'Text','text');
  });
@@ -137,7 +139,7 @@ function register(){
  add(query('.brand'),'Logo','box','logo');
  add(query('.research-intro .about-prose'),'About my work text','box','work-copy');
  add(query('.research-interests'),'Interests text','box','interest-copy');
- add(query('.read-more'),'Extra paragraph','box','extra-copy');
+
  add(query('.nav-links'),'Navigation links','box','nav-list');
  add(query('.profile-bio'),'Biography','box','bio');
  add(query('.contact-layout>div:first-child'),'Contact introduction','box','contact-text');
@@ -328,9 +330,31 @@ function render(){
  if(sel&&(!defs[sel]||removed(sel)))sel='';
  if(w.studioSections)w.studioSections.splice(0,w.studioSections.length,...state.order.sections.filter(id=>id!=='interests'&&!removed(id)).map(node),...(!state.order.sections.some(id=>id!=='interests'&&!removed(id))?[node('about')]:[]));
  if(w.updateNavigation)w.updateNavigation();
+ alignProjectMarker();
  w.dispatchEvent(new w.Event('portfolio-layout'));
  position();
 }
+// Snap a yellow dot from an earlier Studio draft into the heading's reserved space.
+// Don't change the coordinates stored in the user's design.
+function alignProjectMarker(){
+ const heading=query('#research-heading');
+ heading.classList.remove('has-marker');
+ if(!heading.offsetWidth)return;
+ const box=heading.getBoundingClientRect();
+ for(const [id,p] of Object.entries(state.items)){
+  if(p.type!=='Shape'||p.graphic!=='Circle'||removed(id)||!p.ink)continue;
+  const [red,green,blue]=p.ink.slice(1).match(/../g).map(v=>parseInt(v,16));
+  if(red<190||green<130||blue>green*.8)continue;
+  const el=node(id),r=el.getBoundingClientRect();
+  if(r.bottom<box.top-8||r.top>box.bottom+8||r.right<box.left-30||r.left>box.right+15)continue;
+  heading.classList.add('has-marker');
+  const diameter=parseFloat(css(heading).fontSize)*.4;
+  el.style.width=el.style.height=diameter+'px';
+  el.style.translate=(box.left-r.left)+'px '+(box.top+(box.height-diameter)/2-r.top)+'px';
+  break;
+ }
+}
+
 function resize(){
  const rect=$('#stage').getBoundingClientRect();
  const width=phone?390:view?rect.width:Math.max(1120,rect.width);
@@ -1118,7 +1142,7 @@ frame.onload=()=>{
  connect();render();paint();persist();resize();focusInterestIcon();
 };
 if(window.portfolioSource)frame.srcdoc=window.portfolioSource;
-else frame.src='../index.html?v=grove-1'+(showDraft?'&draft=1':'');
+else frame.src='../index.html?v=lace-1'+(showDraft?'&draft=1':'');
 
 // Package the current draft with this editor, fonts and media for local use.
 async function offline(button){
@@ -1136,7 +1160,7 @@ async function offline(button){
    });
   };
   let [page,editor,fontCSS,siteCSS,demos,siteJS,editorCSS,editorJS,tree]=await Promise.all([
-   read('../index.html'),read('index.html?v=grove-1'),read('../assets/fonts.css'),read('../style.css'),read('../demos.css'),read('../script.js'),read('studio.css?v=grove-1'),read('studio.js?v=grove-1'),asset('../assets/sarv.webp')
+   read('../index.html'),read('index.html?v=lace-1'),read('../assets/fonts.css'),read('../style.css'),read('../demos.css'),read('../script.js'),read('studio.css?v=lace-1'),read('studio.js?v=lace-1'),asset('../assets/sarv.webp')
   ]);
   const files=[...new Set([...page.matchAll(/(?:href|src|srcset|poster)="(\.\.\/static\/[^"#]+)(?:#still)?"/g)].map(a=>a[1]))];
   const images=await Promise.all(files.map(file=>asset('../'+file)));
@@ -1148,12 +1172,12 @@ async function offline(button){
    .replace('img[src*=privacy]','#privacy img');
   files.forEach((file,i)=>page=page.replaceAll(file,images[i]));
   const seed={key:'.'+Date.now(),design:state};
-  const elementsJS=await read('elements.js?v=grove-1');
+  const elementsJS=await read('elements.js?v=lace-1');
   const data='window.portfolioSeed='+JSON.stringify(seed)+';window.portfolioSource='+JSON.stringify(page)+';';
   editor=editor.replace(/<link rel="stylesheet" href="\.\.\/assets\/fonts.css">/,'')
-   .replace('<link rel="stylesheet" href="studio.css?v=grove-1">',()=>'<style>'+fontCSS+editorCSS+'</style>')
-   .replace('<script src="elements.js?v=grove-1"></script>',()=>script(elementsJS))
-   .replace('<script src="studio.js?v=grove-1"></script>',()=>script(data.replaceAll('<','\\u003c'))+script(editorJS.replaceAll('</script>','<\\/script>')));
+   .replace('<link rel="stylesheet" href="studio.css?v=lace-1">',()=>'<style>'+fontCSS+editorCSS+'</style>')
+   .replace('<script src="elements.js?v=lace-1"></script>',()=>script(elementsJS))
+   .replace('<script src="studio.js?v=lace-1"></script>',()=>script(data.replaceAll('<','\\u003c'))+script(editorJS.replaceAll('</script>','<\\/script>')));
   const link=document.createElement('a');
   link.download='Shadi-Portfolio-Studio.html';link.href=URL.createObjectURL(new Blob([editor],{type:'text/html;charset=utf-8'}));
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
